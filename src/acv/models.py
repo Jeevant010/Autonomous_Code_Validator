@@ -336,6 +336,7 @@ class SourceResult:
     findings: list[CheckFinding]
     checker_tool: str
     checker_results: dict[str, CheckerResult] = field(default_factory=dict)
+    executable_gate_accepted: bool = False
     elapsed_ms: int = 0
     oracle_exit: int = 1
     oracle_output: str = ""
