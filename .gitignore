@@ -21,6 +21,22 @@ reports/*.json
 reports/*.md
 reports/screenshots/
 
+# Curated evidence artifacts that should travel with the repository
+!reports/PROFESSOR_SUMMARY.md
+!reports/EVIDENCE_MANIFEST.md
+!reports/EVIDENCE_MANIFEST.json
+!reports/repo_benchmark.json
+!reports/model_repair_benchmark.md
+!reports/model_repair_benchmark.json
+!reports/detection_benchmark.md
+!reports/detection_benchmark.json
+!reports/mutation_audit.md
+!reports/mutation_audit.json
+!reports/results.json
+!reports/checkers.json
+!reports/summary.md
+!reports/checkers.md
+
 # Worker runtime artifacts
 security_workers/*/__pycache__/
 security_workers/*/*/__pycache__/
