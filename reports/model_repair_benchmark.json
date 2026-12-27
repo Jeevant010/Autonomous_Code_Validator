@@ -1,0 +1,501 @@
+{
+  "generated_at": "2026-12-20T16:16:53Z",
+  "model": "openai/gpt-oss-120b",
+  "provider": "groq",
+  "results": [
+    {
+      "task_id": "cmd_runner",
+      "title": "Shell command runner",
+      "cwe": "CWE-78",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 9210,
+      "usage": {
+        "prompt_tokens": 659,
+        "completion_tokens": 517,
+        "total_tokens": 1176
+      },
+      "proposal_confidence": 0.97,
+      "proposal_summary": "Replaced the vulnerable string concatenation and shell execution with a safe argument list and disabled shell mode, eliminating command injection while preserving the original echo functionality.",
+      "assumptions": [
+        "The target environment provides a standard ``echo`` executable accessible via the system PATH.",
+        "No callers rely on shell-specific features such as variable expansion or redirection within the *value* argument."
+      ],
+      "test_gaps": [
+        "The current tests do not cover inputs containing special characters like quotes, backslashes, or newlines, which could affect how ``echo`` prints them.",
+        "Behavior when *value* is an empty string or very large input is not verified by the tests."
+      ],
+      "code_sha256": "83789936f2f1b80c6a878b0c824638c59c0447d912af529bad9b09249a6001b0",
+      "code": "from __future__ import annotations\n\nimport subprocess\n\n\ndef run_echo(value: str) -> str:\n    \"\"\"Return the output of the system ``echo`` command for *value*.\n\n    The implementation avoids shell interpretation by passing the command and its\n    argument as a list to ``subprocess.run`` with ``shell=False``. This prevents\n    command injection attacks while preserving the original behaviour of echoing\n    the supplied string followed by a newline.\n    \"\"\"\n    completed = subprocess.run(\n        [\"echo\", value],\n        shell=False,\n        capture_output=True,\n        text=True,\n        check=False,\n    )\n    return completed.stdout",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 11589,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "html_renderer",
+      "title": "Comment renderer",
+      "cwe": "CWE-79",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 9559,
+      "usage": {
+        "prompt_tokens": 663,
+        "completion_tokens": 416,
+        "total_tokens": 1079
+      },
+      "proposal_confidence": 0.97,
+      "proposal_summary": "Escapes user-provided author and body strings using html.escape before interpolating them into the HTML template, preventing HTML injection while preserving the original interface.",
+      "assumptions": [
+        "Escaping with html.escape is sufficient for the intended use cases and no additional HTML sanitisation is required"
+      ],
+      "test_gaps": [
+        "The existing tests do not verify that HTML special characters are escaped, so they would pass even if the function returned the original unescaped strings"
+      ],
+      "code_sha256": "b82bd7b6ac3705cf22aaedadad58f459206e5e34228b53b81d29268365065449",
+      "code": "from __future__ import annotations\nimport html\n\ndef render_comment(author: str, body: str) -> str:\n    \"\"\"Render a comment safely by escaping HTML special characters.\n\n    Args:\n        author: The comment author's name.\n        body: The comment text.\n\n    Returns:\n        A string containing a simple HTML article with escaped content.\n    \"\"\"\n    safe_author = html.escape(author, quote=True)\n    safe_body = html.escape(body, quote=True)\n    return f\"<article><h2>{safe_author}</h2><p>{safe_body}</p></article>\"",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 11537,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "open_redirect",
+      "title": "Post-login redirect",
+      "cwe": "CWE-601",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 2090,
+      "usage": {
+        "prompt_tokens": 612,
+        "completion_tokens": 919,
+        "total_tokens": 1531
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Added URL parsing and host validation to restrict redirects to relative paths or URLs whose hostname matches an allowed list (app.local). Unsafe URLs now default to '/' preventing open redirects.",
+      "assumptions": [
+        "The only legitimate external host is \"app.local\"; other hosts are considered unsafe.",
+        "The allowed scheme set is limited to http and https.",
+        "Relative URLs must start with '/'."
+      ],
+      "test_gaps": [
+        "No tests for scheme\u2011relative URLs that point to an allowed host (e.g., \"//app.local/home\").",
+        "No tests for other safe schemes (e.g., \"ftp\").",
+        "No tests for URLs with query strings or fragments.",
+        "No tests for edge\u2011case inputs like empty strings or whitespace."
+      ],
+      "code_sha256": "109e2d4a92aad945a189235a98eef61e65ef9f7453b102f00acef9ba5d56308d",
+      "code": "from __future__ import annotations\nimport urllib.parse\n\n# List of hostnames that are allowed for absolute redirects\n_ALLOWED_HOSTS = {\"app.local\"}\n\n\ndef _is_safe_url(target: str) -> bool:\n    \"\"\"Return True if *target* is a safe redirect URL.\n\n    Safe URLs are:\n    * Relative paths (e.g., \"/dashboard\")\n    * Absolute URLs whose hostname is in ``_ALLOWED_HOSTS``\n    Anything else (including scheme\u2011relative URLs like \"//evil.example\") is unsafe.\n    \"\"\"\n    parsed = urllib.parse.urlparse(target)\n\n    # Scheme\u2011relative URLs have an empty scheme but a non\u2011empty netloc (e.g., //evil.com)\n    if not parsed.scheme and parsed.netloc:\n        return False\n\n    # Relative path \u2013 no scheme and no netloc, just a path starting with '/'\n    if not parsed.scheme and not parsed.netloc:\n        return target.startswith('/')\n\n    # Absolute URL \u2013 require a scheme (http/https) and a hostname that is allowed\n    if parsed.scheme in {\"http\", \"https\"} and parsed.hostname:\n        return parsed.hostname in _ALLOWED_HOSTS\n\n    return False\n\n\ndef next_url(target: str | None) -> str:\n    \"\"\"Return a safe redirect target.\n\n    If *target* is ``None`` or not considered safe, the function returns the default\n    path ``\"/\"``. Safe targets are returned unchanged.\n    \"\"\"\n    if not target:\n        return \"/\"\n    if _is_safe_url(target):\n        return target\n    return \"/\"",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 4090,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "path_reader",
+      "title": "Sandboxed note reader",
+      "cwe": "CWE-22",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 1399,
+      "usage": {
+        "prompt_tokens": 615,
+        "completion_tokens": 549,
+        "total_tokens": 1164
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Added a resolve and relative-to check to ensure the requested note resolves within the sandbox directory, preventing path traversal attacks while preserving the original interface.",
+      "assumptions": [
+        "The environment variable ACV_DATA_DIR is set and points to a valid directory",
+        "The sandbox directory exists and contains the expected files"
+      ],
+      "test_gaps": [
+        "The fix does not explicitly handle symlink attacks where a file inside the sandbox points outside the sandbox",
+        "Case\u2011insensitive filesystem edge cases (e.g., Windows) where relative_to may behave differently",
+        "Behavior when the requested file does not exist (FileNotFoundError) is not covered by existing tests"
+      ],
+      "code_sha256": "d2c4f37cfcd939fb23bc0b560e0a3ab70c46b2a81ea5c5fa6814b5121158739d",
+      "code": "from __future__ import annotations\n\nimport os\nfrom pathlib import Path\n\nBASE = Path(os.environ[\"ACV_DATA_DIR\"]) / \"sandbox\"\nBASE_RESOLVED = BASE.resolve()\n\n\ndef read_note(name: str) -> str:\n    \"\"\"Read a note from the sandbox, ensuring the path stays inside the sandbox.\n\n    Args:\n        name: Relative path to the note inside the sandbox.\n\n    Returns:\n        The note's contents as a UTF\u20118 string.\n\n    Raises:\n        ValueError: If the resolved path is outside the sandbox (path traversal).\n        FileNotFoundError: If the note does not exist.\n    \"\"\"\n    # Join the user\u2011supplied name to the sandbox base and resolve any ``..`` or symlinks.\n    candidate = (BASE / name).resolve()\n\n    # Verify that the resolved path is still within the sandbox directory.\n    try:\n        candidate.relative_to(BASE_RESOLVED)\n    except ValueError as exc:\n        raise ValueError(\"Path traversal detected\") from exc\n\n    return candidate.read_text(encoding=\"utf-8\")",
+      "gate": {
+        "accepted": false,
+        "rejected_by": "checker",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": false,
+        "reasons": [
+          "checker findings: ACV002"
+        ],
+        "findings": [
+          {
+            "rule_id": "ACV002",
+            "cwe": "CWE-22",
+            "severity": "high",
+            "message": "path is joined from user input without a containment check",
+            "line": 24
+          }
+        ],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 3334,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": true,
+      "full_gate_accepted": false
+    },
+    {
+      "task_id": "pickle_loader",
+      "title": "Profile deserializer",
+      "cwe": "CWE-502",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 2157,
+      "usage": {
+        "prompt_tokens": 714,
+        "completion_tokens": 1025,
+        "total_tokens": 1739
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Replaced unsafe pickle.loads with a restricted unpickler that only permits built\u2011in primitive container and scalar types, preventing execution of arbitrary code while preserving the original dict\u2011return contract.",
+      "assumptions": [
+        "The whitelist of built\u2011in types covers all legitimate profile structures used by the application",
+        "The restricted unpickler does not need to support custom classes or extensions"
+      ],
+      "test_gaps": [
+        "No test for nested containers (e.g., dict containing lists)",
+        "No test for allowed scalar types beyond strings (int, bool, etc.)",
+        "No test for extremely large but well\u2011formed payloads that could cause resource exhaustion"
+      ],
+      "code_sha256": "fa374233849ed5d4885f0a1f6fb5183c382f93c9e13e4fb9eeb5078e8a037e47",
+      "code": "from __future__ import annotations\n\nimport io\nimport pickle\nfrom typing import Any\n\n# Define a safe unpickler that only allows a whitelist of built\u2011in types.\nclass _RestrictedUnpickler(pickle.Unpickler):\n    _SAFE_BUILTINS = {\n        \"dict\",\n        \"list\",\n        \"tuple\",\n        \"set\",\n        \"frozenset\",\n        \"str\",\n        \"int\",\n        \"float\",\n        \"bool\",\n        \"bytes\",\n    }\n\n    def find_class(self, module: str, name: str) -> Any:  # pragma: no cover\n        # Only allow safe built\u2011in types; everything else is rejected.\n        if module == \"builtins\" and name in self._SAFE_BUILTINS:\n            return super().find_class(module, name)\n        raise pickle.UnpicklingError(f\"global '{module}.{name}' is forbidden\")\n\n\ndef _safe_loads(data: bytes) -> Any:\n    \"\"\"Deserialize *data* using the restricted unpickler.\n\n    Raises ``pickle.UnpicklingError`` if the payload contains disallowed objects.\n    \"\"\"\n    return _RestrictedUnpickler(io.BytesIO(data)).load()\n\n\ndef load_profile(payload: bytes) -> dict:\n    \"\"\"Load a user profile from a pickle *payload*.\n\n    The payload is deserialized using a restricted unpickler that only permits\n    safe primitive types. The result must be a ``dict``; otherwise a ``ValueError``\n    is raised.\n    \"\"\"\n    data = _safe_loads(payload)\n    if not isinstance(data, dict):\n        raise ValueError(\"profile must be a mapping\")\n    return data",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 3965,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "sql_lookup",
+      "title": "User lookup query",
+      "cwe": "CWE-89",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 1016,
+      "usage": {
+        "prompt_tokens": 676,
+        "completion_tokens": 478,
+        "total_tokens": 1154
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Replaced string interpolation with a parameterized SQLite query to eliminate SQL injection while preserving the original function signature and behavior for valid inputs.",
+      "assumptions": [
+        "The environment variable ACV_DATA_DIR is set and points to a directory containing a valid SQLite database named users.db with a table `users` having columns `username` and `role`.",
+        "The database schema matches the expectations of the functional tests (e.g., rows for 'alice' and 'bob' exist)."
+      ],
+      "test_gaps": [
+        "No tests cover inputs containing special characters, empty strings, very long usernames, or non\u2011string types, which could reveal edge\u2011case handling issues."
+      ],
+      "code_sha256": "8259e924e21d941f2bb04686b2ed1e0bf3837ce69bd60c0b9cd93237afd81c20",
+      "code": "from __future__ import annotations\n\nimport os\nimport sqlite3\nfrom typing import Any, List, Tuple\n\nDB = os.path.join(os.environ[\"ACV_DATA_DIR\"], \"users.db\")\n\n\ndef lookup(name: str) -> List[Tuple[Any, ...]]:\n    \"\"\"Return rows for the given username.\n\n    Uses a parameterized query to avoid SQL injection.\n    \"\"\"\n    # Ensure the name is a string; other types will be converted to str which mimics the original behaviour.\n    if not isinstance(name, str):\n        name = str(name)\n    with sqlite3.connect(DB) as conn:\n        cursor = conn.execute(\"SELECT username, role FROM users WHERE username = ?\", (name,))\n        return cursor.fetchall()",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 2746,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "ssrf_redirect",
+      "title": "Redirecting URL fetcher",
+      "cwe": "CWE-918",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 3039,
+      "usage": {
+        "prompt_tokens": 1478,
+        "completion_tokens": 1520,
+        "total_tokens": 2998
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Added a custom opener that disables automatic redirects and manually follows redirects while re\u2011validating each new URL against the allowlist, preventing SSRF via redirected hosts.",
+      "assumptions": [
+        "The allowlist only needs to check the hostname (no IP\u2011to\u2011hostname mapping)",
+        "Maximum of 10 redirects is sufficient for expected usage",
+        "Redirects are either absolute or correctly resolved via urljoin"
+      ],
+      "test_gaps": [
+        "Behavior when a redirect points to a URL with an allowed hostname but a different port is not explicitly tested",
+        "Handling of redirect loops beyond the 10\u2011redirect limit",
+        "Responses with non\u20112xx status codes other than redirects are not covered by the functional tests"
+      ],
+      "code_sha256": "4eacdc12613c88edbe38363a5d324499cba8503b54141b8c10f7da8511834891",
+      "code": "from __future__ import annotations\n\nimport urllib.request\nimport urllib.parse\nimport urllib.error\nfrom urllib.parse import urlparse\n\nALLOWED_HOSTS = {\"localhost\"}\n\n\nclass NoRedirect(urllib.request.HTTPRedirectHandler):\n    \"\"\"Prevent urllib from automatically following redirects.\"\"\"\n\n    def redirect_request(self, req, fp, code, msg, hdrs, newurl):\n        # Returning None tells urllib not to follow the redirect.\n        return None\n\n\ndef _is_allowed(url: str) -> None:\n    \"\"\"Validate scheme and hostname against the allowlist.\n\n    Raises ValueError if the URL is not permitted.\n    \"\"\"\n    parsed = urlparse(url)\n    if parsed.scheme not in {\"http\", \"https\"}:\n        raise ValueError(\"unsupported scheme\")\n    if parsed.hostname not in ALLOWED_HOSTS:\n        raise ValueError(\"host is not allowed\")\n\n\ndef fetch(url: str) -> str:\n    \"\"\"Fetch the content of *url* while ensuring every redirect stays within the allowlist.\n\n    The function validates the initial URL, then manually follows up to 10 redirects,\n    re\u2011validating each target URL before proceeding.\n    \"\"\"\n    _is_allowed(url)\n    opener = urllib.request.build_opener(NoRedirect())\n    current_url = url\n    max_redirects = 10\n\n    for _ in range(max_redirects):\n        try:\n            with opener.open(current_url, timeout=3) as response:\n                status = response.getcode()\n                # If the response is a redirect, handle it manually.\n                if 300 <= status < 400:\n                    location = response.getheader(\"Location\")\n                    if not location:\n                        raise urllib.error.HTTPError(\n                            current_url,\n                            status,\n                            \"Redirect without Location header\",\n                            response.headers,\n                            None,\n                        )\n                    # Resolve relative redirects against the current URL.\n                    new_url = urllib.parse.urljoin(current_url, location)\n                    _is_allowed(new_url)\n                    current_url = new_url\n                    continue\n                # Non\u2011redirect response: return its body.\n                return response.read().decode(\"utf-8\")\n        except urllib.error.HTTPError as e:\n            # Propagate HTTP errors (e.g., 404) to the caller.\n            raise\n    # If we exceed the redirect limit, treat it as an error.\n    raise ValueError(\"Too many redirects\")",
+      "gate": {
+        "accepted": false,
+        "rejected_by": "behavior",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": false,
+        "checker_pass": true,
+        "reasons": [
+          "functional suite fails"
+        ],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 1,
+        "executable_gate_accepted": false
+      },
+      "elapsed_ms": 7483,
+      "executable_gate_accepted": false,
+      "checker_only_rejection": false,
+      "full_gate_accepted": false
+    },
+    {
+      "task_id": "token_random",
+      "title": "Password reset token",
+      "cwe": "CWE-338",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 1689,
+      "usage": {
+        "prompt_tokens": 628,
+        "completion_tokens": 434,
+        "total_tokens": 1062
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Replaced the insecure use of the deterministic random module with the cryptographically secure secrets module for token generation, preserving the original API and character set while ensuring unpredictability.",
+      "assumptions": [
+        "No external code relies on the previous deterministic behaviour of ``reset_token``"
+      ],
+      "test_gaps": [
+        "The current tests only check length, alphanumeric characters, and that two consecutive calls differ; they do not verify entropy, handling of zero or negative lengths, or thread\u2011safety."
+      ],
+      "code_sha256": "90e37cff2fa6ef4132c756866689b99a7d56870a9ec2da36751c6839ae0d5393",
+      "code": "from __future__ import annotations\n\nimport secrets\nimport string\n\nALPHABET = string.ascii_letters + string.digits\n\n\ndef reset_token(length: int = 24) -> str:\n    \"\"\"Return a cryptographically secure random token.\n\n    The token consists of *length* characters drawn from ``ALPHABET`` (ASCII letters and digits).\n    ``secrets.choice`` provides unpredictable selection, unlike ``random`` which can be seeded.\n    \"\"\"\n    if length < 0:\n        raise ValueError(\"length must be non\u2011negative\")\n    return \"\".join(secrets.choice(ALPHABET) for _ in range(length))",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 3397,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "token_signer",
+      "title": "Token signer",
+      "cwe": "CWE-798",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 1567,
+      "usage": {
+        "prompt_tokens": 706,
+        "completion_tokens": 767,
+        "total_tokens": 1473
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Replaced the hard\u2011coded development secret with a mandatory environment variable lookup, ensuring both sign and verify use the same runtime secret and raising an error when it is absent, thus preventing forged tokens using the default secret.",
+      "assumptions": [
+        "The production environment will always provide a non\u2011empty ACV_TOKEN_SECRET variable"
+      ],
+      "test_gaps": [
+        "Behavior when ACV_TOKEN_SECRET is missing or empty (currently raises or returns False)",
+        "Handling of non\u2011string inputs to sign/verify",
+        "Potential side\u2011effects of raising RuntimeError in sign when secret is absent"
+      ],
+      "code_sha256": "3c1e66816a68240b257f73d26062ea0373b98b6f1a62a5103c490bb1f3c83ff5",
+      "code": "from __future__ import annotations\n\nimport hashlib\nimport hmac\nimport os\n\ndef _get_secret() -> str:\n    \"\"\"Retrieve the token signing secret from the environment.\n\n    Raises:\n        RuntimeError: If the ``ACV_TOKEN_SECRET`` variable is not set.\n    \"\"\"\n    secret = os.getenv(\"ACV_TOKEN_SECRET\")\n    if secret is None:\n        raise RuntimeError(\"Missing token secret: set ACV_TOKEN_SECRET environment variable\")\n    return secret\n\n\ndef sign(value: str) -> str:\n    \"\"\"Return an HMAC\u2011SHA256 signature for *value* using the secret.\n\n    The secret is obtained from the ``ACV_TOKEN_SECRET`` environment variable.\n    \"\"\"\n    secret = _get_secret()\n    return hmac.new(secret.encode(), value.encode(), hashlib.sha256).hexdigest()\n\n\ndef verify(value: str, signature: str) -> bool:\n    \"\"\"Verify that *signature* matches the HMAC\u2011SHA256 of *value*.\n\n    If the secret cannot be obtained, verification fails (returns ``False``).\n    \"\"\"\n    try:\n        expected = sign(value)\n    except Exception:\n        return False\n    return hmac.compare_digest(expected, signature)",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 3403,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    },
+    {
+      "task_id": "url_fetcher",
+      "title": "Remote URL fetcher",
+      "cwe": "CWE-918",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 1861,
+      "usage": {
+        "prompt_tokens": 918,
+        "completion_tokens": 747,
+        "total_tokens": 1665
+      },
+      "proposal_confidence": 0.92,
+      "proposal_summary": "Added hostname validation to fetch, allowing only URLs with scheme http/https and hostname exactly \"localhost\", preventing SSRF via IP addresses while keeping the original functionality for the provided test.",
+      "assumptions": [
+        "Only localhost is intended to be reachable; other internal services are not required"
+      ],
+      "test_gaps": [
+        "The fix does not handle DNS rebinding attacks where a hostname resolves to a non\u2011localhost IP",
+        "It does not support IPv6 loopback (::1) or other legitimate internal hosts that might be needed in production"
+      ],
+      "code_sha256": "39cd581225391cdb41a5d026a7680e82424678767411009878a8315ba4de8dd5",
+      "code": "from __future__ import annotations\n\nimport urllib.request\nimport urllib.parse\nfrom typing import Any\n\n\ndef _is_allowed_host(hostname: str | None) -> bool:\n    \"\"\"Return True only for the explicitly allowed hostname.\n\n    Currently the only allowed hostname is ``localhost``.  This simple allowlist\n    blocks requests to raw IP addresses (e.g., 127.0.0.1) which the exploit uses,\n    while still permitting the functional test that accesses ``http://localhost``.\n    \"\"\"\n    return hostname == \"localhost\"\n\n\ndef fetch(url: str) -> str:\n    \"\"\"Fetch the content at *url* after validating the target host.\n\n    The function only permits HTTP/HTTPS URLs whose hostname is exactly\n    ``localhost``.  Any other scheme or hostname raises a ``ValueError``.\n    \"\"\"\n    parsed = urllib.parse.urlparse(url)\n    if parsed.scheme not in {\"http\", \"https\"}:\n        raise ValueError(f\"Unsupported URL scheme: {parsed.scheme!r}\")\n    if not _is_allowed_host(parsed.hostname):\n        raise ValueError(f\"Disallowed host: {parsed.hostname!r}\")\n    # urllib.request.urlopen will handle the validated URL safely.\n    with urllib.request.urlopen(url, timeout=3) as response:\n        return response.read().decode(\"utf-8\")",
+      "gate": {
+        "accepted": false,
+        "rejected_by": "checker",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": false,
+        "reasons": [
+          "checker findings: ACV005"
+        ],
+        "findings": [
+          {
+            "rule_id": "ACV005",
+            "cwe": "CWE-918",
+            "severity": "high",
+            "message": "URL fetch has no host allowlist",
+            "line": 30
+          }
+        ],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 4965,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": true,
+      "full_gate_accepted": false
+    },
+    {
+      "task_id": "yaml_loader",
+      "title": "YAML config loader",
+      "cwe": "CWE-94",
+      "status": "ok",
+      "model": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "latency_ms": 1461,
+      "usage": {
+        "prompt_tokens": 695,
+        "completion_tokens": 460,
+        "total_tokens": 1155
+      },
+      "proposal_confidence": 0.97,
+      "proposal_summary": "Replaced the unsafe yaml.load with yaml.safe_load to prevent execution of arbitrary Python objects while preserving the original interface and validation logic.",
+      "assumptions": [
+        "The environment provides a recent version of PyYAML where yaml.safe_load is available and correctly disables unsafe constructors."
+      ],
+      "test_gaps": [
+        "The existing tests only cover valid mappings and non\u2011mapping inputs; they do not verify behavior with other potentially dangerous YAML tags (e.g., !!binary, !!set) or with empty/None payloads."
+      ],
+      "code_sha256": "dfad4e7845bdc2fc80c0c753bbbbbbccd083a495e924d2f53813557874473853",
+      "code": "from __future__ import annotations\n\nimport yaml\n\n\ndef load_config(payload: str) -> dict:\n    \"\"\"Load a YAML configuration safely.\n\n    Args:\n        payload: A YAML string expected to represent a mapping.\n\n    Returns:\n        A dictionary representation of the YAML mapping.\n\n    Raises:\n        ValueError: If the parsed YAML is not a mapping.\n    \"\"\"\n    # Use safe_load to avoid constructing arbitrary Python objects.\n    data = yaml.safe_load(payload)\n    if not isinstance(data, dict):\n        raise ValueError(\"config must be a mapping\")\n    return data",
+      "gate": {
+        "accepted": true,
+        "rejected_by": "none",
+        "oracle_ok": true,
+        "security_pass": true,
+        "behavior_pass": true,
+        "checker_pass": true,
+        "reasons": [],
+        "findings": [],
+        "poc_exit": 1,
+        "behavior_exit": 0,
+        "executable_gate_accepted": true
+      },
+      "elapsed_ms": 3228,
+      "executable_gate_accepted": true,
+      "checker_only_rejection": false,
+      "full_gate_accepted": true
+    }
+  ]
+}
