@@ -1,0 +1,298 @@
+{
+  "generated_at": "2026-12-22T04:59:21Z",
+  "max_mutants_per_task": 3,
+  "tasks": [
+    {
+      "task": "gitpython_cve_2022_24439",
+      "title": "GitPython remote-helper command injection (CVE-2022-24439)",
+      "cwe": "CWE-78",
+      "repo_url": "https://github.com/gitpython-developers/GitPython.git",
+      "commit": "19aaa74aafc06663644d634f33bb8af871d58536",
+      "fix_commit": "141cd651e459bff8919798b3ccf03dfa167757f6",
+      "mutants": [
+        {
+          "path": "git/cmd.py",
+          "line": 475,
+          "operator": "force_if_true",
+          "description": "replace condition (match) with True",
+          "sha256": "be2a1cf4a35aa6b77be12f78a5da0f4edaf5dd1a56086dd5a5a1a05a5ff67df5",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "error",
+          "behavior_exit": 2,
+          "checker_pass": true,
+          "reasons": [
+            "PoC could not reach a verdict: the patched code crashed",
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 10251
+        },
+        {
+          "path": "git/cmd.py",
+          "line": 495,
+          "operator": "empty_for_iterable",
+          "description": "replace loop iterable (options) with []",
+          "sha256": "e3d64d7b08dd6a0af0a77838558a3395f789a6fce3dcdf0661594e798ea80920",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "error",
+          "behavior_exit": 2,
+          "checker_pass": true,
+          "reasons": [
+            "PoC could not reach a verdict: the patched code crashed",
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 11540
+        },
+        {
+          "path": "git/cmd.py",
+          "line": 496,
+          "operator": "empty_for_iterable",
+          "description": "replace loop iterable (zip(unsafe_options, bare_unsafe_options)) with []",
+          "sha256": "79823476602d9262ba74406ad18fa3a21f1d31ef1cbd933764c505b9c8aa7f3a",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "error",
+          "behavior_exit": 2,
+          "checker_pass": true,
+          "reasons": [
+            "PoC could not reach a verdict: the patched code crashed",
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 10812
+        }
+      ],
+      "total": 3,
+      "killed": 3,
+      "survivors": 0,
+      "errors": 0,
+      "kill_rate": 1.0
+    },
+    {
+      "task": "jinja_cve_2024_22195",
+      "title": "Jinja2 xmlattr attribute injection (CVE-2024-22195)",
+      "cwe": "CWE-79",
+      "repo_url": "https://github.com/pallets/jinja.git",
+      "commit": "b08cd4bc64bb980df86ed2876978ae5735572280",
+      "fix_commit": "7dd3680e6eea0d77fde024763657aa4d884ddb23",
+      "mutants": [
+        {
+          "path": "src/jinja2/filters.py",
+          "line": 286,
+          "operator": "empty_for_iterable",
+          "description": "replace loop iterable (d.items()) with []",
+          "sha256": "c57915b62bc90b1832fa363f6d8dfb561377236bd02ee1b4c2d599bd8ed9b320",
+          "accepted": false,
+          "rejected_by": "behavior",
+          "poc_verdict": "blocked",
+          "behavior_exit": 1,
+          "checker_pass": true,
+          "reasons": [
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 9205
+        },
+        {
+          "path": "src/jinja2/filters.py",
+          "line": 287,
+          "operator": "force_if_true",
+          "description": "replace condition (value is None or isinstance(value, Undefined)) with True",
+          "sha256": "3658c47421eccbdbf2ed14824f55abbffc09008f2941dcd1da1d0824470a0289",
+          "accepted": false,
+          "rejected_by": "behavior",
+          "poc_verdict": "blocked",
+          "behavior_exit": 1,
+          "checker_pass": true,
+          "reasons": [
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 8284
+        },
+        {
+          "path": "src/jinja2/filters.py",
+          "line": 290,
+          "operator": "force_if_true",
+          "description": "replace condition (_space_re.search(key) is not None) with True",
+          "sha256": "32b65c2d868d1ec3844fddc279caa485b02d43fb5b43857bab3c72888316a152",
+          "accepted": false,
+          "rejected_by": "behavior",
+          "poc_verdict": "blocked",
+          "behavior_exit": 1,
+          "checker_pass": true,
+          "reasons": [
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 8286
+        }
+      ],
+      "total": 3,
+      "killed": 3,
+      "survivors": 0,
+      "errors": 0,
+      "kill_rate": 1.0
+    },
+    {
+      "task": "pyyaml_cve_2020_14343",
+      "title": "PyYAML full_load arbitrary object construction (CVE-2020-14343)",
+      "cwe": "CWE-502",
+      "repo_url": "https://github.com/yaml/pyyaml.git",
+      "commit": "538b5c93f7d5dee40322893c1e524e94a4f8bbde",
+      "fix_commit": "a001f2782501ad2d24986959f0239a354675f9dc",
+      "mutants": [],
+      "total": 0,
+      "killed": 0,
+      "survivors": 0,
+      "errors": 0,
+      "kill_rate": 0.0
+    },
+    {
+      "task": "requests_cve_2023_32681",
+      "title": "Requests proxy credential leak on redirect (CVE-2023-32681)",
+      "cwe": "CWE-200",
+      "repo_url": "https://github.com/psf/requests.git",
+      "commit": "2ad18e0e10e7d7ecd5384c378f25ec8821a10a29",
+      "fix_commit": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+      "mutants": [
+        {
+          "path": "requests/sessions.py",
+          "line": 329,
+          "operator": "force_if_true",
+          "description": "replace condition (not scheme.startswith('https') and username and password) with True",
+          "sha256": "25dc6562fb4a74c0dcb4b9c381b552511f5da5a6f913409254bc4f078ab09193",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "vulnerable",
+          "behavior_exit": 1,
+          "checker_pass": true,
+          "reasons": [
+            "PoC still succeeds after the patch",
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 10138
+        },
+        {
+          "path": "requests/sessions.py",
+          "line": 329,
+          "operator": "flip_bool:And->Or",
+          "description": "flip boolean operator And -> Or",
+          "sha256": "2333799f808c2171bb6f465f791f881ab7a8cb6ad4a128c8487fa47fe3004e28",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "vulnerable",
+          "behavior_exit": 1,
+          "checker_pass": true,
+          "reasons": [
+            "PoC still succeeds after the patch",
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 12823
+        }
+      ],
+      "total": 2,
+      "killed": 2,
+      "survivors": 0,
+      "errors": 0,
+      "kill_rate": 1.0
+    },
+    {
+      "task": "sqlparse_cve_2024_4340",
+      "title": "Recursion limit bypass in nested brackets (GHSA-2m57-hf25-phgg)",
+      "cwe": "CWE-674",
+      "repo_url": "https://github.com/andialbrecht/sqlparse.git",
+      "commit": "f1bcf2f8a7ddf6854c99990c56ff5394f4981d58",
+      "fix_commit": "b4a39d9850969b4e1d6940d32094ee0b42a2cf03",
+      "mutants": [
+        {
+          "path": "sqlparse/sql.py",
+          "line": 214,
+          "operator": "empty_for_iterable",
+          "description": "replace loop iterable (self.tokens) with []",
+          "sha256": "636efe4a5d82cc159c2233f401fb16e40850722c77d1aae4162bdab6ec639a48",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "vulnerable",
+          "behavior_exit": 1,
+          "checker_pass": true,
+          "reasons": [
+            "PoC still succeeds after the patch",
+            "the repository's own test suite fails"
+          ],
+          "elapsed_ms": 12781
+        },
+        {
+          "path": "sqlparse/sql.py",
+          "line": 215,
+          "operator": "force_if_true",
+          "description": "replace condition (token.is_group) with True",
+          "sha256": "8dc3f91d703ee00c0a78bcdc0e841c6b29ca4d44e907424f5195c90221c7abe5",
+          "accepted": true,
+          "rejected_by": "none",
+          "poc_verdict": "blocked",
+          "behavior_exit": 0,
+          "checker_pass": true,
+          "reasons": [],
+          "elapsed_ms": 23722
+        }
+      ],
+      "total": 2,
+      "killed": 1,
+      "survivors": 1,
+      "errors": 0,
+      "kill_rate": 0.5
+    },
+    {
+      "task": "urllib3_cve_2023_45803",
+      "title": "urllib3 request body leaked across a 303 redirect (CVE-2023-45803)",
+      "cwe": "CWE-200",
+      "repo_url": "https://github.com/urllib3/urllib3.git",
+      "commit": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+      "fix_commit": "4e50fbc5db74e32cabd5ccc1ab81fc103adfe0b3",
+      "mutants": [
+        {
+          "path": "src/urllib3/_collections.py",
+          "line": 408,
+          "operator": "empty_for_iterable",
+          "description": "replace loop iterable (content_specific_headers) with []",
+          "sha256": "3bd3809bf8155cb52e4816d8cf8cc9303a217d43daff18c66556d1122b1979a1",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "vulnerable",
+          "behavior_exit": 0,
+          "checker_pass": true,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "elapsed_ms": 27035
+        },
+        {
+          "path": "src/urllib3/_collections.py",
+          "line": 410,
+          "operator": "return_none",
+          "description": "replace return value (self) with None",
+          "sha256": "504e807f03de3b4c2fbe1bb4e544572c2f7f7747401649bd8c263114ff55e56f",
+          "accepted": false,
+          "rejected_by": "poc",
+          "poc_verdict": "vulnerable",
+          "behavior_exit": 0,
+          "checker_pass": true,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "elapsed_ms": 13697
+        }
+      ],
+      "total": 2,
+      "killed": 2,
+      "survivors": 0,
+      "errors": 0,
+      "kill_rate": 1.0
+    }
+  ],
+  "totals": {
+    "tasks": 6,
+    "mutants": 12,
+    "killed": 11,
+    "survivors": 1,
+    "kill_rate": 0.9167
+  }
+}
