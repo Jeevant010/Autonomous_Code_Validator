@@ -1,4 +1,4 @@
-.PHONY: sync test lint format audit demo list show verify tools qualify serve projects project-demo
+.PHONY: sync test lint format audit demo list show verify tools qualify serve projects project-demo model-demo detect benchmark mutation-audit evidence
 
 sync:
 	uv sync --all-extras
@@ -37,6 +37,21 @@ qualify:
 
 serve:
 	uv run acv serve
+
+model-demo:
+	uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b
+
+detect:
+	uv run python scripts/benchmark_detection.py --model openai/gpt-oss-120b --runs 3 --delay 7
+
+benchmark:
+	uv run python scripts/benchmark_repos.py
+
+mutation-audit:
+	uv run python scripts/mutation_audit.py --max-mutants 3
+
+evidence:
+	uv run python scripts/evidence_manifest.py
 
 project-demo: projects
 	uv run acv verify-project doc_portal --candidate gold
