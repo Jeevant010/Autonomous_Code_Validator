@@ -47,7 +47,7 @@
 \begin{abstract}
 As software systems increasingly integrate automated repair tools and Large Language Models (LLMs) to remediate vulnerabilities, validating proposed patches becomes a critical challenge. Modern Continuous Integration (CI) pipelines predominantly rely on Static Application Security Testing (SAST) linters and conversational AI reviews. However, static analyzers operate purely on syntactic patterns and miss semantic exploit paths, while LLMs suffer from stochastic hallucinations and cannot guarantee patch correctness. 
 
-In this paper, we present the \textbf{Autonomous Code Validator (ACV)}, an executable verification gate that establishes empirical authority over patch validation. Rather than trusting cosmetic syntax or probabilistic reviews, ACV enforces a two-sided deterministic gate requiring that: (1) the original Proof-of-Concept (PoC) exploit ceases to succeed; (2) the regression test suite passes cleanly; and (3) registered static checkers confirm the absence of blocking anti-patterns. We evaluate ACV on a calibration corpus of 11 micro-service tasks spanning 10 Common Weakness Enumeration (CWE) categories across 44 labeled candidate implementations (vulnerable baselines, reference gold fixes, safe benign variants, and flawed mutants). Empirical results demonstrate that ACV achieves a 95.5\% overall gate decision accuracy (42/44 correct verdicts), catching subtle bypass mutants where industry SAST tools fail (Bandit achieves only 51.5\% recall). Furthermore, we demonstrate ACV's extension to real-world repository repair through GitPython CVE-2022-24439.
+In this paper, we present the \textbf{Autonomous Code Validator (ACV)}, an executable verification gate that establishes empirical authority over patch validation. Rather than trusting cosmetic syntax or probabilistic reviews, ACV enforces a two-sided deterministic gate requiring that: (1) the original Proof-of-Concept (PoC) exploit ceases to succeed; (2) the regression test suite passes cleanly; and (3) registered static checkers confirm the absence of blocking anti-patterns. We evaluate ACV on a calibration corpus of 11 micro-service tasks spanning 10 Common Weakness Enumeration (CWE) categories across 44 labeled candidate implementations (vulnerable baselines, reference gold fixes, safe benign variants, and flawed mutants). Empirical results demonstrate that ACV achieves a 95.5\% overall gate decision accuracy (42/44 correct verdicts), catching subtle bypass mutants where industry SAST tools fail (Bandit achieves only 51.5\% recall). We further evaluate ACV on a real-repository suite of six documented CVEs and one clean negative control across seven Python projects (20 executable scenarios, 428 source files, 128,207 lines), achieving 20/20 agreement with the expected gate verdicts and zero false accepts.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -75,7 +75,7 @@ To bridge this verification gap, we propose the \textbf{Autonomous Code Validato
 \centering \vspace{1mm}
 \textbf{Candidate Patch Source} \textit{(Single-File, Unified Diff, or Multi-File Overlay)} \\
 $\Downarrow$ \\
-\textbf{Isolated Execution Staging} \textit{(Temporary Sandbox Directory with Dynamic $\text{PYTHONPATH}$ Isolation)} \\
+\textbf{Temporary Execution Staging} \textit{(Fresh Workspace with Dynamic $\text{PYTHONPATH}$ and Process Limits)} \\
 $\Downarrow$ \\
 \textbf{Three-Way Concurrent Verification Gate} \\
 \vspace{1mm}
@@ -93,14 +93,14 @@ $\Downarrow$ \\
 \textbf{Advisory LLM Review (Non-Authoritative Second Opinion)} \vspace{1mm}
 \end{minipage}
 }
-\caption{System Architecture of the Autonomous Code Validator (ACV), showing isolated staging and the two-sided concurrent gate.}
+\caption{System Architecture of the Autonomous Code Validator (ACV), showing temporary staging, process-level limits, and the multi-oracle gate.}
 \label{fig:architecture}
 \end{figure*}
 
 \section{System Architecture and Methodology}
 
 \subsection{System Architecture Overview}
-The ACV pipeline ingests candidate patches through a command-line interface, a FastAPI REST server, or an interactive web research console. As shown in Fig.~\ref{fig:architecture}, the candidate source is unpacked into an isolated execution directory with dynamically prepended Python import paths.
+The ACV pipeline ingests candidate patches through a command-line interface, a FastAPI REST server, or an interactive web research console. As shown in Fig.~\ref{fig:architecture}, the candidate source is unpacked into a fresh temporary execution directory with dynamically prepended Python import paths and process-level resource limits.
 
 The system then initiates three concurrent evaluations:
 \begin{enumerate}
@@ -232,6 +232,71 @@ The ACV multi-file project harness accurately:
     \item Rejected a partial, clone-only fix because secondary remote fetch paths remained unvalidated.
 \end{enumerate}
 
+\subsection{Multi-Repository Benchmark: Seven Real Projects}
+We extended the evaluation to six real CVE-fix tasks from GitHub plus one clean negative control (Pallets Click). Each CVE task is pinned to the vulnerable commit and evaluated on three executable scenarios: the unpatched baseline (expected REJECT), the upstream fix commit (expected ACCEPT), and a plausible incomplete fix (expected REJECT). The clean control evaluates its baseline (expected ACCEPT) and an injected backdoor mutant (expected REJECT). Across 428 analysed Python source files and 128,207 lines, all 20 scenarios matched the expected verdict, with zero false accepts and zero false rejects.
+
+\begin{table}[htbp]
+\caption{Real-repository benchmark results (20 scenarios).}
+\label{tab:repos}
+\centering
+\scriptsize
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Project} & \textbf{CWE} & \textbf{Files} & \textbf{LOC} & \textbf{Correct} \\
+\midrule
+GitPython & CWE-78 & 72 & 25,282 & 3/3 \\
+Jinja2 & CWE-79 & 61 & 22,371 & 3/3 \\
+PyYAML & CWE-502 & 79 & 17,082 & 3/3 \\
+Requests & CWE-200 & 35 & 10,729 & 3/3 \\
+urllib3 & CWE-200 & 75 & 27,795 & 3/3 \\
+sqlparse & CWE-674 & 35 & 7,397 & 3/3 \\
+Click (clean) & CWE-None & 71 & 17,551 & 2/2 \\
+\midrule
+\textbf{Total} & \textbf{5 CWEs + control} & \textbf{428} & \textbf{128,207} & \textbf{20/20} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The incomplete-fix control is built per task rather than reused as a shared stub. For example, the urllib3 half-fix removes the request body on one redirect path while other paths remain vulnerable; the sqlparse half-fix catches \texttt{RecursionError} after it occurs instead of enforcing a depth limit; and the PyYAML half-fix removes one object constructor while leaving another executable constructor registered. This makes the benchmark a test of semantic re-entry paths, not just patch syntax.
+
+\begin{table}[htbp]
+\caption{Ablation on the same 20 real-repository scenarios.}
+\label{tab:ablation}
+\centering
+\scriptsize
+\begin{tabular}{lcc}
+\toprule
+\textbf{Decision rule} & \textbf{Correct} & \textbf{Failure mode} \\
+\midrule
+Checker only & 8/20 & misses baselines and half-fixes \\
+PoC + tests only & 19/20 & accepts the Click backdoor \\
+\textbf{Full gate} & \textbf{20/20} & none on this suite \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ablation is the central empirical result: the static checker alone labels 12 of 20 cases
+clean that are either vulnerable baselines or incomplete fixes, while dynamic evidence alone
+accepts an injected backdoor because the task PoC does not trigger it. The full gate is the only
+arm that reaches 20/20, showing that the two signals are complementary rather than redundant.
+
+As an exploratory proposer check, we also asked a live model (\texttt{openai/gpt-oss-120b}) to
+produce replacement code for the 11 calibration tasks. All 11 proposals were evaluated; the gate
+the executable gate accepted 10 and the full gate including the checker accepted 8; two
+executable-valid repairs were rejected only by the checker. Model confidence was high on rejected
+proposals as well, so it was recorded but not used as a decision signal.
+
+A blind detection probe was run on the 11 calibration tasks: the model saw vulnerable and fixed
+modules in randomized order with no exploit, tests, CWE, title, or summary, and identified the
+vulnerable module in 33/33 pairs across three runs. This is a calibration probe, not a held-out
+detection benchmark.
+
+We also piloted a mutation audit of the gate itself: the upstream fix was mutated only on lines
+changed by that fix, and each mutant was judged by the full gate. Across six CVE tasks, 12 mutants
+were generated and 11 were killed. The single survivor was inspected and is an equivalent mutation
+in sqlparse; PyYAML produced no applicable mutation candidates on its changed lines. This is a
+pilot for evidence-gap discovery, not full mutation coverage.
+
 \section{Threat Model and Operational Boundaries}
 While ACV provides rigorous verification, two deployment boundaries must be recognized:
 \begin{enumerate}
@@ -240,7 +305,7 @@ While ACV provides rigorous verification, two deployment boundaries must be reco
 \end{enumerate}
 
 \section{Conclusion}
-This paper presented the Autonomous Code Validator (ACV), an automated verification gate for security patches. By enforcing a two-sided verification gate combining dynamic Proof-of-Concept attacks, regression tests, and qualified static linters, ACV overcomes the syntactic blind spots of traditional SAST scanners and the unverified hallucinations of LLMs. With 95.5\% decision accuracy across 44 benchmark candidates and proven real-world efficacy on GitPython CVE-2022-24439, ACV provides a deterministic foundation for trusted automated program repair.
+This paper presented the Autonomous Code Validator (ACV), an automated verification gate for security patches. By enforcing a two-sided verification gate combining dynamic Proof-of-Concept attacks, regression tests, and qualified static linters, ACV overcomes the syntactic blind spots of traditional SAST scanners and the unverified hallucinations of LLMs. With 95.5\% decision accuracy across 44 calibration candidates and 20/20 expected verdicts across seven real repositories (six CVEs and one clean control), ACV provides a deterministic foundation for trusted automated program repair.
 
 \begin{thebibliography}{00}
 \bibitem{b1} MITRE, ``Common Weakness Enumeration (CWE) Specification,'' \url{https://cwe.mitre.org}, 2024.
