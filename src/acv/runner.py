@@ -237,7 +237,8 @@ def _evaluate_source_path(
     security_pass = poc_verdict == "blocked"
     behavior_pass = behavior_exit == 0
     checker_pass = primary.passed
-    accepted = oracle_ok and security_pass and behavior_pass and checker_pass
+    executable_gate_accepted = oracle_ok and security_pass and behavior_pass
+    accepted = executable_gate_accepted and checker_pass
 
     reasons: list[str] = []
     if not oracle_ok:
@@ -270,6 +271,7 @@ def _evaluate_source_path(
         findings=primary.findings,
         checker_tool=primary.tool if primary.available else "acv-rules",
         checker_results=checker_results,
+        executable_gate_accepted=executable_gate_accepted,
         elapsed_ms=int((time.perf_counter() - started) * 1000),
         poc_verdict=poc_verdict,
         oracle_exit=oracle_exit,
