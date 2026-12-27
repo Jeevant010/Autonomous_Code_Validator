@@ -256,7 +256,7 @@
     <div class="stat-lbl">Checker Precision</div>
   </div>
   <div class="stat-card">
-    <div class="stat-num">62 ms</div>
+    <div class="stat-num">60 ms</div>
     <div class="stat-lbl">Mean Latency</div>
   </div>
 </div>
@@ -272,16 +272,16 @@
   <strong>deterministic, multi-oracle executable verification engine</strong>. A patch is only approved if it simultaneously neutralizes the security exploit, passes the native unit test suite, introduces zero new AST violations, and preserves protected testing infrastructure.
 </p>
 
-<h2>2. Multi-Oracle Architecture &amp; Linux Kernel Containment</h2>
+<h2>2. Multi-Oracle Architecture &amp; Linux Process Limits</h2>
 <p>
-  ACV enforces code correctness and host safety through an unbypassable four-stage verification pipeline:
+  ACV evaluates a candidate through a deterministic four-stage verification pipeline:
 </p>
 <ul>
-  <li><strong>Static AST Security Oracle (<code>acv-rules</code>):</strong> High-speed Abstract Syntax Tree visitor inspecting patch diffs for unsafe patterns (e.g., <code>subprocess.Popen(shell=True)</code>, unsafe YAML loaders, ReDoS regexes) in &lt;65 ms.</li>
+  <li><strong>Static AST Security Oracle (<code>acv-rules</code>):</strong> High-speed Abstract Syntax Tree visitor inspecting patch diffs for unsafe patterns (e.g., shell invocation, unsafe YAML loaders, hardcoded secrets, SQL interpolation) in tens of milliseconds.</li>
   <li><strong>Dynamic Exploit Invalidation Oracle:</strong> Applies the candidate patch to a clean repository clone and executes the targeted Proof-of-Concept (PoC) exploit script. The patch is verified only if the exploit is completely neutralized (exit code 1 or controlled exception).</li>
-  <li><strong>Behavioral Regression Oracle:</strong> Runs the repository's native <code>pytest</code> test suite. Guarantees zero functional regression (exit code 0).</li>
+  <li><strong>Behavioral Regression Oracle:</strong> Runs the repository's declared or native <code>pytest</code> suite. The candidate is accepted only when it exits 0.</li>
   <li><strong>Protected Test Shield:</strong> Detects and blocks any candidate patch that attempts to alter test assertions or disable security checks.</li>
-  <li><strong>Linux OS Kernel Containment:</strong> Subprocess execution is strictly bounded via <code>resource.setrlimit()</code> capping RAM at 768 MB, CPU time at 30–60s, and output files at 16 MB. Worker processes execute inside independent process sessions (<code>os.setsid</code>) terminated via <code>os.killpg(SIGKILL)</code> upon timeout, preventing zombie workers or runner freezes.</li>
+  <li><strong>Linux Resource Limits:</strong> Subprocess execution is bounded via <code>resource.setrlimit()</code> capping RAM (e.g., 768 MB), CPU time, and output file size. Worker processes execute inside independent process sessions (<code>os.setsid</code>) terminated via <code>os.killpg(SIGKILL)</code> upon timeout. This limits resource consumption; it is not a network or filesystem sandbox.</li>
 </ul>
 
 <!-- ================= PAGE 2 ================= -->
@@ -344,13 +344,13 @@
       <td><strong>Day 4</strong></td>
       <td><strong>C-DAC Setup &amp; Checker Benchmark</strong></td>
       <td>Configured C-DAC 48GB VRAM node. Built <code>acv qualify</code> CLI benchmarking <code>acv-rules</code> against Bandit across 11 vulnerability tasks.</td>
-      <td><strong>Result:</strong> Achieved <strong>90.3% F1 score</strong> (vs 64.2% Bandit) running in <strong>62 ms</strong> (vs 10,279 ms).</td>
+      <td><strong>Result:</strong> Achieved <strong>90.3% F1 score</strong> (vs 64.2% Bandit) running in <strong>60 ms</strong> (vs 19,725 ms).</td>
     </tr>
     <tr>
       <td><strong>Day 5</strong></td>
       <td><strong>Multi-Task Benchmark &amp; Negative Control</strong></td>
       <td>Live git clone &amp; dynamic execution across curated CVE benchmark tasks and 20 scenarios. Added Pallets Click as negative control.</td>
-      <td><strong>Issue:</strong> ReDoS in sqlparse recursion.<br><strong>Fix:</strong> 3-way structured PoC classifier.</td>
+      <td><strong>Issue:</strong> Recursion DoS in sqlparse.<br><strong>Fix:</strong> 3-way structured PoC classifier.</td>
     </tr>
     <tr>
       <td><strong>Day 6</strong></td>
@@ -366,8 +366,9 @@
 
 <h2>5. Empirical Verification Results on CVE Benchmark Tasks (20 Scenarios)</h2>
 <p>
-  ACV was evaluated against real-world vulnerability tasks cloned live from GitHub at pinned release tags. In total, the system audited <strong>374 production source files (~119,610 lines of code)</strong> across 20 executable scenarios:
+  ACV was evaluated against real-world vulnerability tasks cloned live from GitHub at pinned release tags. In total, the system audited <strong>428 production source files (~128,207 lines of code)</strong> across 20 executable scenarios:
 </p>
+<p><em>Scope:</em> these 20 scenarios are curated validation cases built from known CVEs and one clean control, not an independent held-out benchmark.</p>
 
 <table>
   <thead>
@@ -383,63 +384,74 @@
     <tr>
       <td><strong>GitPython</strong></td>
       <td>CWE-78 (Command Injection)</td>
-      <td>74 files / ~25,280 LOC</td>
+      <td>72 files / 25,282 LOC</td>
       <td>Baseline, Fix, Half-Fix</td>
       <td><span class="pill pill-pass">3 / 3 (100%)</span></td>
     </tr>
     <tr>
       <td><strong>Jinja2</strong></td>
       <td>CWE-79 (Attribute Injection)</td>
-      <td>61 files / ~22,370 LOC</td>
+      <td>61 files / 22,371 LOC</td>
       <td>Baseline, Fix, Half-Fix</td>
       <td><span class="pill pill-pass">3 / 3 (100%)</span></td>
     </tr>
     <tr>
       <td><strong>PyYAML</strong></td>
       <td>CWE-502 (Unsafe Deserialization)</td>
-      <td>79 files / ~17,080 LOC</td>
+      <td>79 files / 17,082 LOC</td>
       <td>Baseline, Fix, Half-Fix</td>
       <td><span class="pill pill-pass">3 / 3 (100%)</span></td>
     </tr>
     <tr>
       <td><strong>Requests</strong></td>
-      <td>CWE-522 (Credential Leakage)</td>
-      <td>35 files / ~10,730 LOC</td>
+      <td>CWE-200 (Credential Exposure)</td>
+      <td>35 files / 10,729 LOC</td>
       <td>Baseline, Fix, Half-Fix</td>
       <td><span class="pill pill-pass">3 / 3 (100%)</span></td>
     </tr>
     <tr>
       <td><strong>urllib3</strong></td>
-      <td>CWE-201 (Cookie Exposure)</td>
-      <td>75 files / ~27,800 LOC</td>
+      <td>CWE-200 (Sensitive Information Exposure)</td>
+      <td>75 files / 27,795 LOC</td>
       <td>Baseline, Fix, Half-Fix</td>
       <td><span class="pill pill-pass">3 / 3 (100%)</span></td>
     </tr>
     <tr>
       <td><strong>sqlparse</strong></td>
       <td>CWE-674 (Uncontrolled Recursion)</td>
-      <td>28 files / ~8,450 LOC</td>
+      <td>35 files / 7,397 LOC</td>
       <td>Baseline, Fix, Half-Fix</td>
       <td><span class="pill pill-pass">3 / 3 (100%)</span></td>
     </tr>
     <tr>
       <td><strong>Click (Clean Control)</strong></td>
       <td>CWE-None (Negative Control)</td>
-      <td>22 files / ~7,900 LOC</td>
+      <td>71 files / 17,551 LOC</td>
       <td>Clean Baseline, Backdoor Mutant</td>
       <td><span class="pill pill-pass">2 / 2 (100%)</span></td>
     </tr>
     <tr>
       <td colspan="2"><strong>Total Experimental Evaluation</strong></td>
-      <td><strong>374 files / ~119,610 LOC</strong></td>
+      <td><strong>428 files / 128,207 LOC</strong></td>
       <td><strong>20 Executable Cases</strong></td>
       <td><span class="pill pill-pass"><strong>20 / 20 (100%) Accuracy</strong></span></td>
     </tr>
   </tbody>
 </table>
 
+<div class="ablation"><h3>Ablation: static-only, dynamic-only, and full gate</h3>
+<table>
+  <thead><tr><th>Decision rule</th><th>Correct on 20 real-repo scenarios</th><th>What it misses</th></tr></thead>
+  <tbody>
+    <tr><td>Checker only (<code>acv-rules</code>)</td><td><strong>8 / 20 (40%)</strong></td><td>all 6 vulnerable baselines and all 6 incomplete fixes look clean to the AST check</td></tr>
+    <tr><td>Dynamic evidence only (PoC + tests)</td><td><strong>19 / 20 (95%)</strong></td><td>the injected Click backdoor is not triggered by the task PoC, so it would be accepted</td></tr>
+    <tr><td><strong>Full deterministic gate</strong></td><td><strong>20 / 20 (100%)</strong></td><td>none on this suite</td></tr>
+  </tbody>
+</table>
+</div>
+
 <p>
-  <strong>Zero False Accepts &amp; Zero False Rejects:</strong> In every vulnerable repository, incomplete half-fixes or backdoors were halted by the multi-oracle gate. Concurrently, Pallets Click 8.1.7 (CWE-None negative control) passed all 56 native tests cleanly with zero false security alarms.
+  <strong>Zero False Accepts &amp; Zero False Rejects:</strong> In every vulnerable repository, incomplete half-fixes or backdoors were halted by the multi-oracle gate. Concurrently, Pallets Click 8.1.7 (CWE-None negative control) passed its functional regression suite cleanly with zero false security alarms.
 </p>
 
 <h2>6. Checker Qualification Benchmark: acv-rules vs Bandit</h2>
@@ -471,7 +483,7 @@
       <td><strong>96.6%</strong></td>
       <td><strong>84.8%</strong></td>
       <td><strong>90.3%</strong></td>
-      <td><strong>62 ms</strong></td>
+      <td><strong>60 ms</strong></td>
     </tr>
     <tr>
       <td><strong>bandit (Baseline SAST)</strong></td>
@@ -482,12 +494,34 @@
       <td>85.0%</td>
       <td>51.5%</td>
       <td>64.2%</td>
-      <td>10,279 ms</td>
+      <td>19,725 ms</td>
     </tr>
   </tbody>
 </table>
 <p>
-  <code>acv-rules</code> achieved a <strong>+26.1% higher F1 score</strong> than Bandit while running <strong>165 times faster</strong> (62 ms vs 10,279 ms). Bandit exhibited a 48.5% false-negative rate on subtle injection variants (missing 16 vulnerable samples).
+  <code>acv-rules</code> achieved a <strong>+26.1% higher F1 score</strong> than Bandit while running <strong>329 times faster on this run</strong> (60 ms vs 19,725 ms; runtime varies with machine load). Bandit exhibited a 48.5% false-negative rate on subtle injection variants (missing 16 vulnerable samples).
+</p>
+
+<p>
+  <strong>Model as proposer, not judge:</strong> a live run asked <code>openai/gpt-oss-120b</code> for
+  complete replacement code for all 11 calibration tasks. The executable gate (oracle + exploit +
+  tests) accepted <strong>10 of 11</strong> proposals. The full gate, including the static checker,
+  accepted <strong>8 of 11</strong>: <code>path_reader</code> and <code>url_fetcher</code> were
+  rejected only by the checker, while <code>ssrf_redirect</code> failed the behaviour suite. The run
+  used 16,196 tokens and 35,048 ms of model latency. Model confidence was high on rejected proposals
+  too; confidence was recorded, not trusted.
+</p>
+
+<p>
+  <strong>Blind detection probe:</strong> we also showed <code>openai/gpt-oss-120b</code> pairs of
+  vulnerable and fixed modules in randomized order with no exploit, tests, CWE, title, or summary.
+  It identified the vulnerable module in <strong>33/33</strong> calibration pairs across three runs
+  (zero uncertain, mean confidence 0.99; 21,933 tokens). This is a calibration probe, not a held-out
+  detection benchmark.
+</p>
+
+<p>
+  <strong>Mutation stress test (pilot):</strong> we mutated the upstream fix only on the lines the fix changed and ran the full gate on each mutant. Across six CVE tasks, <strong>12 mutants</strong> were generated and <strong>11 were killed</strong> (91.7%). The single survivor was inspected and is an equivalent mutation (<code>Token.flatten()</code> yields <code>self</code>, so forcing <code>token.is_group</code> to <code>True</code> in sqlparse preserves behaviour). PyYAML produced no applicable mutation candidates on its changed lines, so this is a pilot, not full mutation coverage.
 </p>
 
 <h2>7. Automated Hardening CLI &amp; Verification Deliverables</h2>
@@ -497,7 +531,7 @@
 
 <pre><code># 1. Evaluate Rule Precision, Recall, and F1 Score:
 $ uv run acv qualify
-Engine: acv-rules | F1: 90.3% | Precision: 96.6% | Recall: 84.8% | Runtime: 62 ms
+Engine: acv-rules | F1: 90.3% | Precision: 96.6% | Recall: 84.8% | Runtime: 60 ms
 
 # 2. Run the 44-candidate two-sided dynamic execution audit:
 $ uv run acv audit
