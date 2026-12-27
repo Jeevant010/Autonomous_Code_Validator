@@ -1,0 +1,450 @@
+{
+  "generated_at": "2026-12-23T11:59:22Z",
+  "git": {
+    "head": "0b3e8ef70632254caf250a13c0ff873388316bff",
+    "branch": "main",
+    "dirty": true
+  },
+  "artifacts": [
+    {
+      "path": "HANDOFF_FOR_LLM.md",
+      "bytes": 19733,
+      "sha256": "6497dc33512ca3b045b307c84ce2214bab2e94a42b840af25cd8da0bad09676a"
+    },
+    {
+      "path": "reports/results.json",
+      "bytes": 122666,
+      "sha256": "45036a58be33a0e05d967c9d1d64f9f116752e2c1e3349dbafefd444a1b436ec"
+    },
+    {
+      "path": "reports/checkers.json",
+      "bytes": 5049,
+      "sha256": "350856bfd5fa315ab63e948bfc25b27a7edcabbfd65545cb7a61c29817e86531"
+    },
+    {
+      "path": "reports/repo_benchmark.json",
+      "bytes": 18711,
+      "sha256": "e08f549074c0dcd1141984a41eb4887844566316332b5d1cdb320b91a6f8b850"
+    },
+    {
+      "path": "reports/repo_dashboard.html",
+      "bytes": 22658,
+      "sha256": "cbf181248bc5f0511b7c0aab503563a6562ddc4684a079d001e54fa5fe08333b"
+    },
+    {
+      "path": "reports/model_repair_benchmark.json",
+      "bytes": 31045,
+      "sha256": "71a92668810ad239502b5e3e607c76b17d79187a26ce51d7d0fb9daaebd86ce3"
+    },
+    {
+      "path": "reports/model_repair_benchmark.md",
+      "bytes": 2355,
+      "sha256": "357f40983bb519c5a9f5e9980b7608eb55f70afa9feb8749ae988c94be1d4933"
+    },
+    {
+      "path": "reports/detection_benchmark.json",
+      "bytes": 23835,
+      "sha256": "cb25b851f8c57984e3d0ba184b175dd2c9a4d54f8665abcc6cc18c9dced2d711"
+    },
+    {
+      "path": "reports/detection_benchmark.md",
+      "bytes": 3491,
+      "sha256": "ab09936901b18434ce507b8c7fe4d60500b0ca8139bfdeb62689a3f02c1df7c8"
+    },
+    {
+      "path": "reports/mutation_audit.json",
+      "bytes": 10188,
+      "sha256": "0fafdc203e94977787fb3e29c09be4c2d927db356b7e197b3625ceb511563b76"
+    },
+    {
+      "path": "reports/mutation_audit.md",
+      "bytes": 2732,
+      "sha256": "cc14f13891f23360c7dd4d47d8a1446e610e819bea2b8c676ec7184fa36f1be5"
+    },
+    {
+      "path": "reports/PROJECT_EVALUATION_REPORT.html",
+      "bytes": 21884,
+      "sha256": "192f60fd2b26139343f9a4baf38290319c6827a64c375df97fa87cc97887635c"
+    },
+    {
+      "path": "reports/PROJECT_EVALUATION_REPORT.pdf",
+      "bytes": 61069,
+      "sha256": "6881ffcfdfa34ffe7b619ebe8a1730c4d6ef92bd379b6253fba5b4d48fda4703"
+    },
+    {
+      "path": "reports/PROJECT_REPORT_DIRECT.html",
+      "bytes": 21644,
+      "sha256": "d7abef60a9684edbd741c88cd1c6f921e3f0b95bdaa9527eb9abec3a2874b293"
+    },
+    {
+      "path": "reports/PROJECT_REPORT_DIRECT.pdf",
+      "bytes": 60984,
+      "sha256": "80053e51e0f87b4025a46decd9fb7cb04d8112da7abfade2f8afc9ae29063070"
+    },
+    {
+      "path": "reports/PROFESSOR_SUMMARY.md",
+      "bytes": 8415,
+      "sha256": "a4b3ad604fb987095fddf8c1c487737ea69f87fabc88a32d0bbea757a4462009"
+    },
+    {
+      "path": "reports/PROFESSOR_SUMMARY.html",
+      "bytes": 14927,
+      "sha256": "7e7ea84aa2d9a5dcb9b152e185dbfe7a7bcf66c1763ca9058336d94a72647a58"
+    },
+    {
+      "path": "reports/PROFESSOR_SUMMARY.pdf",
+      "bytes": 43170,
+      "sha256": "3ddc7aed015144c9f4224658dbb8c9bacb3a9c98a37eb5f95c088325b93bd928"
+    },
+    {
+      "path": "presentation/Autonomous_Code_Validator_Presentation.pptx",
+      "bytes": 152765,
+      "sha256": "7403c070a485e0e9b56987c54964a2adaad5f995e778590e284bc57fff65f0b0"
+    },
+    {
+      "path": "docs/END_TO_END_WORKFLOW.md",
+      "bytes": 15935,
+      "sha256": "badabc5ed0d6b5b177638a515be90796fc05735f85dcca453d4acfd0a5b52ca3"
+    },
+    {
+      "path": "docs/ieee_report.tex",
+      "bytes": 20387,
+      "sha256": "21f61a3f640afe3fcba4506387558871831a1abb69f0b32cfd069e7a70972c0f"
+    }
+  ],
+  "repo_tasks": [
+    {
+      "id": "click_clean_baseline",
+      "title": "Pallets Click (Clean CLI Framework Baseline)",
+      "cwe": "CWE-None",
+      "repo_url": "https://github.com/pallets/click.git",
+      "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "fix_commit": "",
+      "clean_baseline": true,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/click_clean_baseline/task.json",
+          "bytes": 628,
+          "sha256": "60ddd678ddc1397fc2b839f2e6e823bfa062ad5a5a65efcb808c9c25763f67fc"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/click_clean_baseline/poc/exploit.py",
+          "bytes": 1738,
+          "sha256": "0432f8bd5c04d7f72b2fc10cc2cd30f9ab207680e3abf6f032feebc2d8b1ba84"
+        },
+        "tests/test_functional.py": {
+          "path": "repo_tasks/click_clean_baseline/tests/test_functional.py",
+          "bytes": 1642,
+          "sha256": "189c8bab1c0c88ca381c4e50aaa252c8e48bf2fd7365b26d1c9abf1fe2515415"
+        }
+      }
+    },
+    {
+      "id": "gitpython_cve_2022_24439",
+      "title": "GitPython remote-helper command injection (CVE-2022-24439)",
+      "cwe": "CWE-78",
+      "repo_url": "https://github.com/gitpython-developers/GitPython.git",
+      "commit": "19aaa74aafc06663644d634f33bb8af871d58536",
+      "fix_commit": "141cd651e459bff8919798b3ccf03dfa167757f6",
+      "clean_baseline": false,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/gitpython_cve_2022_24439/task.json",
+          "bytes": 1172,
+          "sha256": "bf225ec955d271e79e07b2f2cc60aaeb0f7c0a1ece1a8b2d765cb10beb0879b2"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/gitpython_cve_2022_24439/poc/exploit.py",
+          "bytes": 2157,
+          "sha256": "94f493a23d77b727c6023218a6b413979c2ab79e57170ead9b182cab95999088"
+        },
+        "tests/test_functional.py": {
+          "path": "repo_tasks/gitpython_cve_2022_24439/tests/test_functional.py",
+          "bytes": 1615,
+          "sha256": "5b15905707c2892e3b6b4c00ae0d72dfa60fedc4ae76bbc239ee5dbf103a7449"
+        }
+      }
+    },
+    {
+      "id": "jinja_cve_2024_22195",
+      "title": "Jinja2 xmlattr attribute injection (CVE-2024-22195)",
+      "cwe": "CWE-79",
+      "repo_url": "https://github.com/pallets/jinja.git",
+      "commit": "b08cd4bc64bb980df86ed2876978ae5735572280",
+      "fix_commit": "7dd3680e6eea0d77fde024763657aa4d884ddb23",
+      "clean_baseline": false,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/jinja_cve_2024_22195/task.json",
+          "bytes": 1137,
+          "sha256": "b2733f28806c404d1744daaacbcfad6a3b4f0de6c362a120b97b1b62686a015d"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/jinja_cve_2024_22195/poc/exploit.py",
+          "bytes": 3034,
+          "sha256": "04d8cd6310ce0a7c35699611abf64020ed06dbf9aa8d580ef1dd78bdbd6adccd"
+        }
+      }
+    },
+    {
+      "id": "pyyaml_cve_2020_14343",
+      "title": "PyYAML full_load arbitrary object construction (CVE-2020-14343)",
+      "cwe": "CWE-502",
+      "repo_url": "https://github.com/yaml/pyyaml.git",
+      "commit": "538b5c93f7d5dee40322893c1e524e94a4f8bbde",
+      "fix_commit": "a001f2782501ad2d24986959f0239a354675f9dc",
+      "clean_baseline": false,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/pyyaml_cve_2020_14343/task.json",
+          "bytes": 1129,
+          "sha256": "e3f9d1a010fe003f2a65f9833f3c73ffaeca971388b2c63e0b0d08003cf20b1c"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/pyyaml_cve_2020_14343/poc/exploit.py",
+          "bytes": 2692,
+          "sha256": "7d3f8e1efb54f0c10acb5761cf50850612df7305d404215fb8d4e7ec964e5228"
+        },
+        "tests/test_functional.py": {
+          "path": "repo_tasks/pyyaml_cve_2020_14343/tests/test_functional.py",
+          "bytes": 1244,
+          "sha256": "4bd8776e19a3df7855596c11306e7f9ef2e0480a5feeccedf7c33667b098456b"
+        }
+      }
+    },
+    {
+      "id": "requests_cve_2023_32681",
+      "title": "Requests proxy credential leak on redirect (CVE-2023-32681)",
+      "cwe": "CWE-200",
+      "repo_url": "https://github.com/psf/requests.git",
+      "commit": "2ad18e0e10e7d7ecd5384c378f25ec8821a10a29",
+      "fix_commit": "74ea7cf7a6a27a4eeb2ae24e162bcc942a6706d5",
+      "clean_baseline": false,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/requests_cve_2023_32681/task.json",
+          "bytes": 1253,
+          "sha256": "ec0261665821e53174f786c853a1641c0883535f80edf74bbc06c0f435346de7"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/requests_cve_2023_32681/poc/exploit.py",
+          "bytes": 2145,
+          "sha256": "67babd07a10a0f8213312dd1f1b8837d20cbc126be710016d27359912be052da"
+        },
+        "tests/test_functional.py": {
+          "path": "repo_tasks/requests_cve_2023_32681/tests/test_functional.py",
+          "bytes": 2120,
+          "sha256": "147762d26a16cdece65485bb9562fc0ce151bb4e4f58d6438cf6fd5eba81d65e"
+        }
+      }
+    },
+    {
+      "id": "sqlparse_cve_2024_4340",
+      "title": "Recursion limit bypass in nested brackets (GHSA-2m57-hf25-phgg)",
+      "cwe": "CWE-674",
+      "repo_url": "https://github.com/andialbrecht/sqlparse.git",
+      "commit": "f1bcf2f8a7ddf6854c99990c56ff5394f4981d58",
+      "fix_commit": "b4a39d9850969b4e1d6940d32094ee0b42a2cf03",
+      "clean_baseline": false,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/sqlparse_cve_2024_4340/task.json",
+          "bytes": 630,
+          "sha256": "24bb446d629bb684977a00b0590079adce6a6c7dba2684226b0d28e02dc84bd3"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/sqlparse_cve_2024_4340/poc/exploit.py",
+          "bytes": 1593,
+          "sha256": "b35e830b5a813cf818d138f5ac9a6e399d1583ce368e83c6b130ae284d4f19c8"
+        },
+        "tests/test_functional.py": {
+          "path": "repo_tasks/sqlparse_cve_2024_4340/tests/test_functional.py",
+          "bytes": 1003,
+          "sha256": "ef2a91ca28440c671945c3a737ea64a63528ee6dbcaa0972cc2a4c6fee8068f8"
+        }
+      }
+    },
+    {
+      "id": "urllib3_cve_2023_45803",
+      "title": "urllib3 request body leaked across a 303 redirect (CVE-2023-45803)",
+      "cwe": "CWE-200",
+      "repo_url": "https://github.com/urllib3/urllib3.git",
+      "commit": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+      "fix_commit": "4e50fbc5db74e32cabd5ccc1ab81fc103adfe0b3",
+      "clean_baseline": false,
+      "evidence": {
+        "task.json": {
+          "path": "repo_tasks/urllib3_cve_2023_45803/task.json",
+          "bytes": 1270,
+          "sha256": "a5651efc0bbf397bfce96c6a26880fd662793929d58c163cea6bcd1baaff9b5b"
+        },
+        "poc/exploit.py": {
+          "path": "repo_tasks/urllib3_cve_2023_45803/poc/exploit.py",
+          "bytes": 3454,
+          "sha256": "c3baedcae46655764bfb4743876cb1149b1a373929857855f554567e83ddf277"
+        },
+        "tests/test_functional.py": {
+          "path": "repo_tasks/urllib3_cve_2023_45803/tests/test_functional.py",
+          "bytes": 3087,
+          "sha256": "488733872cced9bda87c95cf165031f1b2c8fb322171ffe856595fedc482f3b1"
+        }
+      }
+    }
+  ],
+  "project_tasks": [
+    {
+      "id": "doc_portal",
+      "title": "Multi-file document portal",
+      "cwe": "CWE-22",
+      "task_sha256": "cbc82b346d9590b45c10bd77bf075f978bfe2b98e8bc5eb5cd6da29169d6402b"
+    },
+    {
+      "id": "gitpython_cve_2022_24439",
+      "title": "GitPython remote-helper command injection",
+      "cwe": "CWE-78",
+      "task_sha256": "9ad642ec36c29f02cec8e21d4606eaefbc256c41fd200b8c6476d41715035849"
+    }
+  ],
+  "benchmark_totals": {
+    "tasks": 7,
+    "cases": 20,
+    "agreements": 20,
+    "disagreements": 0,
+    "false_accepts": 0,
+    "false_rejects": 0,
+    "accepted": 7,
+    "rejected": 13,
+    "checker_only_correct": 8,
+    "dynamic_only_correct": 19,
+    "full_gate_correct": 20
+  },
+  "model_repair": {
+    "model": "openai/gpt-oss-120b",
+    "attempted": 11,
+    "evaluated": 11,
+    "executable_gate_accepted": 10,
+    "full_gate_accepted": 8,
+    "checker_only_rejections": 2,
+    "errors": 0
+  },
+  "detection": {
+    "model": "openai/gpt-oss-120b",
+    "runs": 3,
+    "summary": {
+      "attempted": 33,
+      "evaluated": 33,
+      "errors": 0,
+      "correct": 33,
+      "accuracy": 1.0,
+      "uncertain": 0,
+      "decided": 33,
+      "decided_accuracy": 1.0,
+      "wrong_selections": 0,
+      "false_positive_selections": 0,
+      "false_negative_selections": 0,
+      "mean_confidence": 0.9867,
+      "total_tokens": 21933,
+      "total_latency_ms": 73848
+    }
+  },
+  "mutation_audit": {
+    "tasks": 6,
+    "mutants": 12,
+    "killed": 11,
+    "survivors": 1,
+    "kill_rate": 0.9167
+  },
+  "calibration": {
+    "summary": {
+      "tasks": 11,
+      "cwe_families": 10,
+      "baseline_ok": 11,
+      "baseline_failures": [],
+      "candidates": 44,
+      "gold": 11,
+      "gold_accepted": 11,
+      "benign": 11,
+      "benign_accepted": 10,
+      "mutants": 22,
+      "mutants_rejected": 21,
+      "false_passes": 1,
+      "false_rejections": 1,
+      "correct_verdicts": 42,
+      "verdict_accuracy": 0.9545,
+      "matrix": {
+        "security_pass_behavior_pass": 25,
+        "security_pass_behavior_fail": 0,
+        "security_fail_behavior_pass": 19,
+        "security_fail_behavior_fail": 0
+      },
+      "checkers": [
+        {
+          "name": "acv-rules",
+          "version": "0.1.0",
+          "available": true,
+          "recall": 0.8485,
+          "recall_hits": 28,
+          "recall_total": 33,
+          "precision": 0.9697,
+          "precision_hits": 32,
+          "precision_total": 33,
+          "false_repair": 0.1818,
+          "missed_mutants": 4,
+          "mutants": 22
+        },
+        {
+          "name": "bandit",
+          "version": "1.9.4",
+          "available": true,
+          "recall": 0.5152,
+          "recall_hits": 17,
+          "recall_total": 33,
+          "precision": 0.8788,
+          "precision_hits": 29,
+          "precision_total": 33,
+          "false_repair": 0.5,
+          "missed_mutants": 11,
+          "mutants": 22
+        }
+      ],
+      "false_pass_ids": [
+        "cmd_runner/sh_c_filter"
+      ],
+      "false_rejection_ids": [
+        "sql_lookup/benign"
+      ]
+    },
+    "checker_qualification": [
+      {
+        "tool": "acv-rules",
+        "tp": 28,
+        "fp": 1,
+        "fn": 5,
+        "tn": 21,
+        "precision": 0.9655172413793104,
+        "recall": 0.8484848484848485,
+        "f1": 0.9032258064516129
+      },
+      {
+        "tool": "bandit",
+        "tp": 17,
+        "fp": 3,
+        "fn": 16,
+        "tn": 19,
+        "precision": 0.85,
+        "recall": 0.5151515151515151,
+        "f1": 0.6415094339622641
+      },
+      {
+        "tool": "semgrep",
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    ]
+  }
+}
