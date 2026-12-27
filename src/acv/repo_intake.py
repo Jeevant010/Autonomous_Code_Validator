@@ -21,6 +21,7 @@ require network access, so they are separate, explicit steps.
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,7 @@ import uuid
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from .checkers import checker_adapters
 from .models import (
     CheckerResult,
     CheckFinding,
@@ -307,6 +309,23 @@ def install_dependencies(
     raise RepoIntakeError("could not install dependencies:\n" + "\n".join(errors))
 
 
+def _runtime_path() -> str:
+    """Return a PATH that still finds git when a shell has a non-standard prefix.
+
+    Many development images install git under /app/bin instead of /usr/bin. The
+    sandbox intentionally strips the environment, so repo intake must carry the
+    git directory explicitly or GitPython fails with "Bad git executable".
+    """
+
+    path = os.environ.get("PATH", "/usr/local/bin:/usr/bin:/bin")
+    git_bin = shutil.which("git")
+    if git_bin:
+        git_dir = str(Path(git_bin).resolve().parent)
+        if git_dir not in path.split(os.pathsep):
+            path = git_dir + os.pathsep + path
+    return path
+
+
 def _environment(spec: RepoSpec, tree: Path) -> dict[str, str]:
     """Build an import path that prefers the cloned source over anything installed.
 
@@ -326,7 +345,7 @@ def _environment(spec: RepoSpec, tree: Path) -> dict[str, str]:
     parts.append(str(spec.task_dir))
 
     return {
-        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "PATH": _runtime_path(),
         "HOME": str(tree.parent / "scratch" / "home"),
         "TMPDIR": str(tree.parent / "scratch" / "tmp"),
         "PYTHONPATH": ":".join(parts),
@@ -503,8 +522,16 @@ def _checker_spec(spec: RepoSpec, tree: Path) -> ProjectSpec:
     )
 
 
-def run_checkers(spec: RepoSpec, tree: Path) -> dict[str, CheckerResult]:
-    return run_project_checkers(_checker_spec(spec, tree), tree)
+def run_checkers(
+    spec: RepoSpec,
+    tree: Path,
+    only: str | None = None,
+) -> dict[str, CheckerResult]:
+    names: set[str] | None = None
+    if only:
+        available = {adapter.name for adapter in checker_adapters() if adapter.available}
+        names = {only} if only in available else {"acv-rules"}
+    return run_project_checkers(_checker_spec(spec, tree), tree, names=names)
 
 
 def _select_primary(
@@ -582,7 +609,7 @@ def evaluate_repo(
             oracle_ok = oracle_verdict == "blocked"
         else:
             oracle_ok = oracle_verdict == "vulnerable"
-        baseline_checks = run_checkers(spec, tree)
+        baseline_checks = run_checkers(spec, tree, only=checker)
 
         changed: list[str] = []
         if diff.strip():
@@ -591,7 +618,7 @@ def evaluate_repo(
         poc_exit, poc_output = run_poc(spec, tree)
         poc_verdict = classify_poc(poc_exit, poc_output)
         behavior_exit, behavior_output = run_functional(spec, tree)
-        patched_checks = run_checkers(spec, tree)
+        patched_checks = run_checkers(spec, tree, only=checker)
         checker_results = new_findings(baseline_checks, patched_checks)
         primary, checker_tool = _select_primary(checker_results, checker)
 
@@ -604,7 +631,8 @@ def evaluate_repo(
         if not oracle_ok:
             if spec.clean_baseline:
                 reasons.append(
-                    f"clean baseline verification failed: security check did not report clean (verdict {oracle_verdict})"
+                    "clean baseline verification failed: security check did not "
+                    f"report clean (verdict {oracle_verdict})"
                 )
             else:
                 reasons.append(
