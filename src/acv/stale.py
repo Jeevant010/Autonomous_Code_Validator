@@ -141,9 +141,13 @@ def probe_default_branch(
     }
     status = mapping[raw]
 
+    if spec.clean_baseline:
+        fixed_detail = "clean on live code; no vulnerabilities detected"
+    else:
+        fixed_detail = "the attack was blocked on live code"
     detail = {
         "unfixed": "the attack reproduced on live code",
-        "fixed": "clean on live code; no vulnerabilities detected" if spec.clean_baseline else "the attack was blocked on live code",
+        "fixed": fixed_detail,
         "unknown": "the PoC could not reach a verdict on live code",
     }[status]
     if status == "unknown":
