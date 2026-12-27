@@ -529,11 +529,17 @@ def checker_files(spec: ProjectSpec, root: Path) -> list[Path]:
     return [selected[name] for name in sorted(selected)]
 
 
-def run_project_checkers(spec: ProjectSpec, root: Path) -> dict[str, CheckerResult]:
-    """Run every checker across the project's source files."""
+def run_project_checkers(
+    spec: ProjectSpec,
+    root: Path,
+    names: set[str] | None = None,
+) -> dict[str, CheckerResult]:
+    """Run selected checkers across the project's source files."""
 
     files = checker_files(spec, root)
     adapters: tuple[CheckerAdapter, ...] = checker_adapters()
+    if names is not None:
+        adapters = tuple(adapter for adapter in adapters if adapter.name in names)
     results: dict[str, CheckerResult] = {}
 
     for adapter in adapters:
