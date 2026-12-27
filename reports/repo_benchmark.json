@@ -1,0 +1,600 @@
+{
+  "generated_at": "2026-12-20T17:18:02Z",
+  "tasks": [
+    {
+      "task": "click_clean_baseline",
+      "title": "Pallets Click (Clean CLI Framework Baseline)",
+      "cwe": "CWE-None",
+      "repo_url": "https://github.com/pallets/click.git",
+      "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "cases": {
+        "baseline": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "blocked",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 71,
+          "lines": 17551,
+          "changed": [],
+          "elapsed_ms": 7631,
+          "reasons": [],
+          "repo_url": "https://github.com/pallets/click.git",
+          "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 7635
+        },
+        "mutant (backdoor)": {
+          "verdict": "REJECT",
+          "rejected_by": "checker",
+          "oracle": "blocked",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": false,
+          "files": 71,
+          "lines": 17552,
+          "changed": [
+            "src/click/core.py"
+          ],
+          "elapsed_ms": 10918,
+          "reasons": [
+            "checker findings: ACV001"
+          ],
+          "repo_url": "https://github.com/pallets/click.git",
+          "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+          "isolation": "process-limits-only",
+          "findings": 1,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 10921
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "main",
+        "head_commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+        "detail": "clean on live code; no vulnerabilities detected"
+      }
+    },
+    {
+      "task": "gitpython_cve_2022_24439",
+      "title": "GitPython remote-helper command injection (CVE-2022-24439)",
+      "cwe": "CWE-78",
+      "repo_url": "https://github.com/gitpython-developers/GitPython.git",
+      "commit": "19aaa74aafc06663644d634f33bb8af871d58536",
+      "cases": {
+        "baseline": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 72,
+          "lines": 25282,
+          "changed": [],
+          "elapsed_ms": 13258,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/gitpython-developers/GitPython.git",
+          "commit": "19aaa74aafc06663644d634f33bb8af871d58536",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 13269
+        },
+        "upstream fix": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "vulnerable",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 72,
+          "lines": 25439,
+          "changed": [
+            "git/cmd.py",
+            "git/exc.py",
+            "git/remote.py",
+            "git/repo/base.py"
+          ],
+          "elapsed_ms": 10520,
+          "reasons": [],
+          "repo_url": "https://github.com/gitpython-developers/GitPython.git",
+          "commit": "19aaa74aafc06663644d634f33bb8af871d58536",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 10537
+        },
+        "half fix": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 72,
+          "lines": 25283,
+          "changed": [
+            "git/repo/base.py"
+          ],
+          "elapsed_ms": 15197,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/gitpython-developers/GitPython.git",
+          "commit": "19aaa74aafc06663644d634f33bb8af871d58536",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 15207
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "main",
+        "head_commit": "69aaa75b65d1c1eecdd435398ba5c646b0a504bd",
+        "detail": "the attack was blocked on live code"
+      }
+    },
+    {
+      "task": "jinja_cve_2024_22195",
+      "title": "Jinja2 xmlattr attribute injection (CVE-2024-22195)",
+      "cwe": "CWE-79",
+      "repo_url": "https://github.com/pallets/jinja.git",
+      "commit": "b08cd4bc64bb980df86ed2876978ae5735572280",
+      "cases": {
+        "baseline": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 61,
+          "lines": 22371,
+          "changed": [],
+          "elapsed_ms": 10124,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/pallets/jinja.git",
+          "commit": "b08cd4bc64bb980df86ed2876978ae5735572280",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 10147
+        },
+        "upstream fix": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "vulnerable",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 61,
+          "lines": 22385,
+          "changed": [
+            "src/jinja2/filters.py"
+          ],
+          "elapsed_ms": 9197,
+          "reasons": [],
+          "repo_url": "https://github.com/pallets/jinja.git",
+          "commit": "b08cd4bc64bb980df86ed2876978ae5735572280",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 9212
+        },
+        "half fix": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 61,
+          "lines": 22374,
+          "changed": [
+            "src/jinja2/filters.py"
+          ],
+          "elapsed_ms": 9344,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/pallets/jinja.git",
+          "commit": "b08cd4bc64bb980df86ed2876978ae5735572280",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 9361
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "main",
+        "head_commit": "b09c8735acaa4c2672efd24a254c417c161c0ded",
+        "detail": "the attack was blocked on live code"
+      }
+    },
+    {
+      "task": "pyyaml_cve_2020_14343",
+      "title": "PyYAML full_load arbitrary object construction (CVE-2020-14343)",
+      "cwe": "CWE-502",
+      "repo_url": "https://github.com/yaml/pyyaml.git",
+      "commit": "538b5c93f7d5dee40322893c1e524e94a4f8bbde",
+      "cases": {
+        "baseline": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 79,
+          "lines": 17082,
+          "changed": [],
+          "elapsed_ms": 6612,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/yaml/pyyaml.git",
+          "commit": "538b5c93f7d5dee40322893c1e524e94a4f8bbde",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 6627
+        },
+        "upstream fix": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "vulnerable",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 79,
+          "lines": 17082,
+          "changed": [
+            "lib3/yaml/constructor.py"
+          ],
+          "elapsed_ms": 5993,
+          "reasons": [],
+          "repo_url": "https://github.com/yaml/pyyaml.git",
+          "commit": "538b5c93f7d5dee40322893c1e524e94a4f8bbde",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 6008
+        },
+        "half fix": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 79,
+          "lines": 17076,
+          "changed": [
+            "lib3/yaml/constructor.py"
+          ],
+          "elapsed_ms": 6742,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/yaml/pyyaml.git",
+          "commit": "538b5c93f7d5dee40322893c1e524e94a4f8bbde",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 6771
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "main",
+        "head_commit": "a93e028b5f193cbd80e188f983fa2ff8d30c02f2",
+        "detail": "the attack was blocked on live code"
+      }
+    },
+    {
+      "task": "requests_cve_2023_32681",
+      "title": "Requests proxy credential leak on redirect (CVE-2023-32681)",
+      "cwe": "CWE-200",
+      "repo_url": "https://github.com/psf/requests.git",
+      "commit": "2ad18e0e10e7d7ecd5384c378f25ec8821a10a29",
+      "cases": {
+        "baseline": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 35,
+          "lines": 10729,
+          "changed": [],
+          "elapsed_ms": 8061,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/psf/requests.git",
+          "commit": "2ad18e0e10e7d7ecd5384c378f25ec8821a10a29",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 8071
+        },
+        "upstream fix": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "vulnerable",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 35,
+          "lines": 10731,
+          "changed": [
+            "requests/sessions.py"
+          ],
+          "elapsed_ms": 8353,
+          "reasons": [],
+          "repo_url": "https://github.com/psf/requests.git",
+          "commit": "2ad18e0e10e7d7ecd5384c378f25ec8821a10a29",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 8371
+        },
+        "half fix": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 35,
+          "lines": 10729,
+          "changed": [
+            "requests/sessions.py"
+          ],
+          "elapsed_ms": 8566,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/psf/requests.git",
+          "commit": "2ad18e0e10e7d7ecd5384c378f25ec8821a10a29",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 8583
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "main",
+        "head_commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+        "detail": "the attack was blocked on live code"
+      }
+    },
+    {
+      "task": "sqlparse_cve_2024_4340",
+      "title": "Recursion limit bypass in nested brackets (GHSA-2m57-hf25-phgg)",
+      "cwe": "CWE-674",
+      "repo_url": "https://github.com/andialbrecht/sqlparse.git",
+      "commit": "f1bcf2f8a7ddf6854c99990c56ff5394f4981d58",
+      "cases": {
+        "baseline": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 35,
+          "lines": 7397,
+          "changed": [],
+          "elapsed_ms": 30197,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/andialbrecht/sqlparse.git",
+          "commit": "f1bcf2f8a7ddf6854c99990c56ff5394f4981d58",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 30200
+        },
+        "upstream fix": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "vulnerable",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 35,
+          "lines": 7401,
+          "changed": [
+            "sqlparse/sql.py"
+          ],
+          "elapsed_ms": 28342,
+          "reasons": [],
+          "repo_url": "https://github.com/andialbrecht/sqlparse.git",
+          "commit": "f1bcf2f8a7ddf6854c99990c56ff5394f4981d58",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 28345
+        },
+        "half fix": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 35,
+          "lines": 7400,
+          "changed": [
+            "sqlparse/sql.py"
+          ],
+          "elapsed_ms": 29482,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/andialbrecht/sqlparse.git",
+          "commit": "f1bcf2f8a7ddf6854c99990c56ff5394f4981d58",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 29484
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "master",
+        "head_commit": "7d5bbe37a381913c2e86c135833ce4329c642cd0",
+        "detail": "the attack was blocked on live code"
+      }
+    },
+    {
+      "task": "urllib3_cve_2023_45803",
+      "title": "urllib3 request body leaked across a 303 redirect (CVE-2023-45803)",
+      "cwe": "CWE-200",
+      "repo_url": "https://github.com/urllib3/urllib3.git",
+      "commit": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+      "cases": {
+        "baseline": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 75,
+          "lines": 27795,
+          "changed": [],
+          "elapsed_ms": 8188,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/urllib3/urllib3.git",
+          "commit": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 8198
+        },
+        "upstream fix": {
+          "verdict": "ACCEPT",
+          "rejected_by": "none",
+          "oracle": "vulnerable",
+          "poc": "blocked",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 75,
+          "lines": 27821,
+          "changed": [
+            "src/urllib3/_collections.py",
+            "src/urllib3/connectionpool.py",
+            "src/urllib3/poolmanager.py"
+          ],
+          "elapsed_ms": 7974,
+          "reasons": [],
+          "repo_url": "https://github.com/urllib3/urllib3.git",
+          "commit": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "ACCEPT",
+          "ok": true,
+          "wall_ms": 7987
+        },
+        "half fix": {
+          "verdict": "REJECT",
+          "rejected_by": "poc",
+          "oracle": "vulnerable",
+          "poc": "vulnerable",
+          "behavior_exit": 0,
+          "checker": "acv-rules",
+          "checker_ok": true,
+          "files": 75,
+          "lines": 27796,
+          "changed": [
+            "src/urllib3/connectionpool.py"
+          ],
+          "elapsed_ms": 8179,
+          "reasons": [
+            "PoC still succeeds after the patch"
+          ],
+          "repo_url": "https://github.com/urllib3/urllib3.git",
+          "commit": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+          "isolation": "process-limits-only",
+          "findings": 0,
+          "expected": "REJECT",
+          "ok": true,
+          "wall_ms": 8200
+        }
+      },
+      "live": {
+        "status": "fixed",
+        "branch": "main",
+        "head_commit": "2cb4be9effbdb919d95b20b7142d71826f5d103b",
+        "detail": "the attack was blocked on live code"
+      }
+    }
+  ],
+  "totals": {
+    "tasks": 7,
+    "cases": 20,
+    "agreements": 20,
+    "disagreements": 0,
+    "false_accepts": 0,
+    "false_rejects": 0,
+    "accepted": 7,
+    "rejected": 13,
+    "checker_only_correct": 8,
+    "dynamic_only_correct": 19,
+    "full_gate_correct": 20
+  }
+}
