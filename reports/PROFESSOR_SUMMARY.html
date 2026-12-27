@@ -1,0 +1,262 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ACV Evidence Summary</title><style>
+@page { size: A4; margin: 15mm 16mm 15mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0f172a; line-height: 1.45; font-size: 10pt; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 8px; letter-spacing: -0.03em; color: #0f2b48; border-bottom: 2px solid #0f2b48; padding-bottom: 7px; }
+h2 { font-size: 12pt; margin: 18px 0 7px; color: #0f2b48; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; text-transform: uppercase; letter-spacing: .04em; }
+h3 { font-size: 10.5pt; margin: 13px 0 5px; }
+p { margin: 0 0 7px; }
+ul, ol { margin: 0 0 8px 18px; padding: 0; }
+li { margin: 2px 0; }
+strong { color: #0f2b48; }
+code { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 8.7pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; font-size: 8.5pt; line-height: 1.45; white-space: pre-wrap; }
+pre code { background: transparent; padding: 0; color: inherit; }
+table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 8.8pt; }
+th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: #f1f5f9; color: #0f2b48; font-size: 8pt; text-transform: uppercase; letter-spacing: .03em; }
+tr:nth-child(even) td { background: #fafbfc; }
+blockquote { border-left: 3px solid #059669; margin: 8px 0; padding: 4px 12px; color: #475569; }
+hr { border: 0; border-top: 1px solid #cbd5e1; margin: 14px 0; }
+</style></head><body><h1>Autonomous Code Validator — Evidence Summary</h1>
+<p><strong>One-line claim:</strong> a deterministic gate that accepts a security fix only when the attack is blocked, the behaviour tests pass, and the checker sees no new blocking finding — measured on both controlled calibration tasks and real third-party Python repositories.</p>
+<h2>Measured results</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Evidence set</th>
+<th style="text-align: left;">Scale</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Calibration corpus</td>
+<td style="text-align: left;">11 tasks, 44 candidate implementations, 10 CWE classes</td>
+<td style="text-align: left;"><strong>42 / 44</strong> correct verdicts (95.5%)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Checker qualification (same 44 candidates)</td>
+<td style="text-align: left;"><code>acv-rules</code> vs Bandit</td>
+<td style="text-align: left;">F1 <strong>90.3%</strong> vs <strong>64.2%</strong>; precision <strong>96.6%</strong> vs <strong>85.0%</strong>; recall <strong>84.8%</strong> vs <strong>51.5%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;">Real-repository suite</td>
+<td style="text-align: left;">7 pinned GitHub projects, 20 executable scenarios, 428 Python files, 128,207 lines</td>
+<td style="text-align: left;"><strong>20 / 20</strong> expected verdicts; <strong>0</strong> false accepts, <strong>0</strong> false rejects</td>
+</tr>
+<tr>
+<td style="text-align: left;">Live model-repair run</td>
+<td style="text-align: left;">11 calibration tasks, <code>openai/gpt-oss-120b</code> via Groq</td>
+<td style="text-align: left;"><strong>10 / 11</strong> executable gate accepted; <strong>8 / 11</strong> full gate accepted (2 checker-only)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Blind detection (calibration)</td>
+<td style="text-align: left;">11 pairs × 3 runs, <code>openai/gpt-oss-120b</code></td>
+<td style="text-align: left;"><strong>33 / 33</strong> correct; no exploit/tests/CWE shown</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mutation stress test (pilot)</td>
+<td style="text-align: left;">6 CVE tasks, 12 fix-line mutants</td>
+<td style="text-align: left;"><strong>11 / 12</strong> killed; 1 survivor inspected as equivalent</td>
+</tr>
+</tbody>
+</table>
+<h2>The real-repository suite</h2>
+<p>Six documented CVEs plus one clean negative control:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Project</th>
+<th style="text-align: left;">CWE</th>
+<th style="text-align: right;">Files / LOC</th>
+<th style="text-align: center;">Scenario result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">GitPython (<code>CVE-2022-24439</code>)</td>
+<td style="text-align: left;">CWE-78</td>
+<td style="text-align: right;">72 / 25,282</td>
+<td style="text-align: center;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Jinja2 (<code>CVE-2024-22195</code>)</td>
+<td style="text-align: left;">CWE-79</td>
+<td style="text-align: right;">61 / 22,371</td>
+<td style="text-align: center;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">PyYAML (<code>CVE-2020-14343</code>)</td>
+<td style="text-align: left;">CWE-502</td>
+<td style="text-align: right;">79 / 17,082</td>
+<td style="text-align: center;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Requests (<code>CVE-2023-32681</code>)</td>
+<td style="text-align: left;">CWE-200</td>
+<td style="text-align: right;">35 / 10,729</td>
+<td style="text-align: center;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">urllib3 (<code>CVE-2023-45803</code>)</td>
+<td style="text-align: left;">CWE-200</td>
+<td style="text-align: right;">75 / 27,795</td>
+<td style="text-align: center;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">sqlparse (<code>CVE-2024-4340</code>)</td>
+<td style="text-align: left;">CWE-674</td>
+<td style="text-align: right;">35 / 7,397</td>
+<td style="text-align: center;">3/3</td>
+</tr>
+<tr>
+<td style="text-align: left;">Click (clean control)</td>
+<td style="text-align: left;">CWE-None</td>
+<td style="text-align: right;">71 / 17,551</td>
+<td style="text-align: center;">2/2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"><strong>5 CWEs + clean control</strong></td>
+<td style="text-align: right;"><strong>428 / 128,207</strong></td>
+<td style="text-align: center;"><strong>20/20</strong></td>
+</tr>
+</tbody>
+</table>
+<p>For every CVE task the three scenarios are:</p>
+<ol>
+<li><strong>Baseline</strong> — no patch; expected <strong>REJECT</strong> because the exploit reproduces.</li>
+<li><strong>Upstream fix</strong> — the real fix commit; expected <strong>ACCEPT</strong>.</li>
+<li><strong>Half-fix</strong> — a task-specific, plausible but incomplete patch; expected <strong>REJECT</strong> because a real attack path remains.</li>
+</ol>
+<p>The half-fixes are not one shared stub: they are generated per task (for example, removing one PyYAML constructor while leaving another, stripping the body on one urllib3 redirect path but not all paths, catching <code>RecursionError</code> too late in sqlparse, blocking only <code>clone_from</code> in GitPython while leaving remote fetch open, or blocking one Jinja2 event name).</p>
+<h2>The ablation that matters</h2>
+<p>The same 20 real-repository scenarios were scored with one signal at a time:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Decision rule</th>
+<th style="text-align: center;">Correct</th>
+<th style="text-align: left;">Failure mode exposed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Static checker only (<code>acv-rules</code>)</td>
+<td style="text-align: center;"><strong>8 / 20</strong></td>
+<td style="text-align: left;">6 vulnerable baselines and 6 incomplete fixes look clean</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dynamic evidence only (PoC + tests)</td>
+<td style="text-align: center;"><strong>19 / 20</strong></td>
+<td style="text-align: left;">the injected Click backdoor is not triggered by the task PoC and would be accepted</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Full deterministic gate</strong></td>
+<td style="text-align: center;"><strong>20 / 20</strong></td>
+<td style="text-align: left;">none on this suite</td>
+</tr>
+</tbody>
+</table>
+<p>This is the central empirical argument: static analysis and executable evidence are complementary. A checker-only gate misses incomplete real-world fixes; a PoC-only gate misses a non-triggered backdoor in a clean repository.</p>
+<h2>Mutation stress test: testing the verifier itself</h2>
+<p>A verifier can be lucky on a small set of known fixes. To stress it, we mutate the <strong>upstream fix on the lines the fix changed</strong> and run the full gate on each mutant. The mutant is killed if the gate rejects it; a survivor is a candidate evidence gap.</p>
+<p>Pilot result: <strong>12 mutants across 6 CVE tasks, 11 killed</strong>. The one survivor was inspected: it replaces <code>if token.is_group</code> with <code>if True</code> in sqlparse, but <code>Token.flatten()</code> yields <code>self</code>, so the mutation is semantically equivalent — not a vulnerability. The pilot also found that PyYAML had no applicable mutation operators on its changed lines, so this is a pilot, not full mutation coverage.</p>
+<p>This gives the project a second, independent way to audit the gate: not just “does it accept the gold fix?” but “does it reject plausible semantic damage to the fix?”</p>
+<h2>The model result</h2>
+<p><code>scripts/benchmark_model_repair.py</code> asks the model for a full replacement worker, then runs the same deterministic gate. The model is never asked to grade itself and its confidence is not the verdict.</p>
+<ul>
+<li>11 / 11 proposals evaluated</li>
+<li><strong>10 / 11</strong> passed the executable gate (oracle + exploit + tests)</li>
+<li><strong>8 / 11</strong> passed the full gate including the checker</li>
+<li><strong>2</strong> executable-valid repairs were rejected only by the checker: <code>path_reader</code> and <code>url_fetcher</code></li>
+<li><code>ssrf_redirect</code> was rejected by the behaviour suite</li>
+<li>16,196 tokens, 35,048 ms model latency, 0 provider/parsing errors</li>
+</ul>
+<p>This run is one model and one prompt over the calibration set; it is a repeatable harness, not a universal claim about model quality.</p>
+<h2>Blind detection result</h2>
+<p>The detection benchmark shows two modules in randomized order with no exploit, no functional tests, no CWE, no title, and no task summary. The model must identify which module is vulnerable.</p>
+<p>Latest run (<code>openai/gpt-oss-120b</code>, 3 runs, seed 0): <strong>33 / 33 correct, 0 uncertain, mean confidence 0.99, 21,933 tokens</strong>. This is a calibration-set result, not a held-out benchmark; 11 simple workers are not enough to claim broad detection ability.</p>
+<h2>Evidence artifacts</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Artifact</th>
+<th style="text-align: left;">Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>reports/PROJECT_EVALUATION_REPORT.pdf</code> / <code>.html</code></td>
+<td style="text-align: left;">Formal project evaluation report</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/PROJECT_REPORT_DIRECT.pdf</code> / <code>.html</code></td>
+<td style="text-align: left;">Direct report version</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/repo_dashboard.html</code></td>
+<td style="text-align: left;">Self-contained 7-repository dashboard</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/repo_benchmark.json</code></td>
+<td style="text-align: left;">Per-task, per-case machine-readable real-repo results</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/results.json</code></td>
+<td style="text-align: left;">44-candidate calibration audit</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/checkers.json</code></td>
+<td style="text-align: left;"><code>acv-rules</code> vs Bandit qualification</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/model_repair_benchmark.json</code> / <code>.md</code></td>
+<td style="text-align: left;">Model-proposed patches and gate verdicts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/detection_benchmark.json</code> / <code>.md</code></td>
+<td style="text-align: left;">Blind pairwise detection results</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reports/EVIDENCE_MANIFEST.json</code> / <code>.md</code></td>
+<td style="text-align: left;">Artifact SHA-256 hashes, pinned commits, task evidence paths</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>docs/ieee_report.tex</code></td>
+<td style="text-align: left;">IEEE-style paper source</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>presentation/Autonomous_Code_Validator_Presentation.pptx</code></td>
+<td style="text-align: left;">Slide deck</td>
+</tr>
+</tbody>
+</table>
+<h2>Reproduce</h2>
+<pre><code class="language-bash">uv run acv audit
+uv run acv qualify
+uv run acv repo-list
+uv run python scripts/benchmark_repos.py
+uv run python scripts/benchmark_detection.py --model openai/gpt-oss-120b --runs 1
+uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b
+uv run python scripts/mutation_audit.py --max-mutants 3
+uv run python scripts/evidence_manifest.py
+</code></pre>
+<p>The repository benchmark needs network access to clone pinned GitHub commits and install declared dependencies into a private directory. The deterministic gate itself is offline.</p>
+<h2>Scaling path: repositories first</h2>
+<p>The benchmark is repository-first, not a fixed demo:</p>
+<ol>
+<li>Add <code>repo_tasks/&lt;task_id&gt;/task.json</code> with the GitHub URL, pinned vulnerable commit, upstream fix commit, and the source paths touched by the fix.</li>
+<li>Add a trusted <code>poc/exploit.py</code> and a behaviour suite under <code>tests/</code>.</li>
+<li>Run <code>uv run acv repo-verify &lt;task_id&gt;</code>; then <code>uv run python scripts/benchmark_repos.py</code> regenerates the JSON and dashboard for the whole set.</li>
+</ol>
+<p>Adding another repository does not require changing the verifier. The current seven repositories are the starting set; the next run can add held-out repositories, more models, or more quantized backends without redesigning the gate.</p>
+<h2>What is deliberately not claimed</h2>
+<ul>
+<li>This is <strong>not</strong> an independent held-out benchmark; it is a curated real-repository validation suite built from known CVEs and one clean control.</li>
+<li>The 20/20 result is on 20 executable scenarios across 7 repositories, not proof that every vulnerability or every repository is handled.</li>
+<li>The model run is exploratory; one model and one prompt do not establish general repair performance.</li>
+<li>The local runner applies process limits (wall-clock, CPU, memory, file size, open files, stripped environment). It is <strong>not</strong> a network/filesystem/container sandbox. Untrusted or critical code must run in an isolated VM/container.</li>
+<li>This validation does not claim discovery of a new CVE. It uses public CVEs and upstream fixes as ground truth to test the verifier.</li>
+</ul></body></html>
