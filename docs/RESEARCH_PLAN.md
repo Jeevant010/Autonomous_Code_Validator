@@ -1,6 +1,6 @@
 # Research plan: executable patch verification
 
-Status: working plan, not a claim of completed results. Current date: 2026-11-19.
+Status: working plan updated against the current implementation. Current date: 2026-12-20.
 
 ## 1. Working title
 
@@ -58,6 +58,24 @@ The repository currently contains:
 - Model provenance fields (model, provider, backend, quantization, prompt, temperature, seed,
   raw output) recorded with a project run. These are observability, not evidence.
 - A local JSONL run log for project provenance and reproducibility.
+- A real-repository intake and benchmark path (`src/acv/repo_intake.py`, `repo_tasks/`) that
+  clones pinned GitHub commits, installs declared dependencies into a private directory, runs a
+  trusted PoC and a behaviour suite, compares checker findings against the unpatched baseline,
+  and evaluates candidate diffs.
+- A seven-repository, twenty-scenario evaluation (six documented CVEs and one clean negative
+  control: GitPython, Jinja2, PyYAML, Requests, urllib3, sqlparse, Click) with 428 analysed
+  Python files / 128,207 lines and 20/20 expected verdicts.
+- An ablation on those 20 scenarios: checker-only 8/20, PoC+behaviour-only 19/20, full gate
+  20/20.
+- A blind pairwise detection benchmark (`scripts/benchmark_detection.py`) with no exploit, tests,
+  CWE, title, or summary in the prompt; the latest three-run probe was 33/33 correct on the
+  calibration set.
+- A model-proposer benchmark (`scripts/benchmark_model_repair.py`) with gate-judged model
+  proposals; the latest run evaluated 11 calibration proposals (10 executable-gate accepted, 8 full-gate accepted, 2 checker-only rejections).
+- A mutation-audit pilot (`scripts/mutation_audit.py`) that mutates upstream fixes on changed
+  lines: 12 mutants across 6 CVE tasks, 11 killed, 1 survivor inspected as an equivalent mutation.
+- An allowlisted report server and a reproducibility manifest with artifact hashes and pinned
+  commits.
 - Environment-controlled feature flags for the guided view, patch preview, task import, repair,
   project verification, and project logging so these additions can be removed or deployed
   independently.
@@ -77,9 +95,14 @@ Current measured facts from the local calibration pack:
 | Project scale | 18 source files and 963 lines in the base tree, plus a trusted exploit and functional suite |
 | Real repository case | GitPython 3.1.29: upstream 3.1.30 fix accepted, central-guard benign accepted, clone-only partial fix rejected by the remote-fetch attack path |
 | Real repository scale | 74 judged files and ~22,700 lines, including vendored `gitdb` and `smmap` dependencies |
+| Real-repository suite | 7 projects, 20 executable scenarios, 428 files / 128,207 lines: 20/20 expected verdicts, 0 false accepts, 0 false rejects |
+| Real-repository ablation | checker only 8/20; PoC + tests only 19/20; full gate 20/20 |
+| Live model proposer | 11 calibration proposals evaluated: 10 executable-gate accepted, 8 full-gate accepted, 2 checker-only rejections (one model, one prompt) |
+| Blind detection | 33/33 calibration pairs correct across 3 runs, 0 uncertain (one model; not held-out) |
 
-These are calibration results. They are useful for debugging the verifier and for showing the
-failure mode, but they are not a real-world benchmark.
+The 11-task calibration results are useful for debugging the verifier and showing failure
+modes. The seven-repository suite is curated validation on real code, not an independent
+held-out benchmark; it must not be presented as a universal real-world result.
 
 ## 4. Research questions
 
@@ -186,13 +209,26 @@ reported separately, not silently treated as a security result.
 - Critical input requires an explicit `isolation_acknowledged` flag, but that records the
   boundary; it does not create isolation.
 
-This is enough to try arbitrary trusted Python code, a single-file patch, or a generated overlay
-on a project-shaped tree, add new fixtures at runtime, and test a bounded model repair proposal.
-The process limits are not a sandbox: there is still no network namespace or filesystem jail.
-The project path is limited to configured Python projects; it does not clone a Git URL, install
-dependencies, or run an arbitrary real repository. Imported tasks are structurally validated but
-not automatically audited. Repair generation does not create new tests or a new exploit, so it
-cannot by itself prove semantic equivalence with a reference fix.
+- **Repository intake** (`src/acv/repo_intake.py`) closes the gap to real code: it clones a
+  Git URL at a pinned commit, runs a declared bootstrap step when required, installs dependencies
+  into a private directory, runs the trusted PoC and the repository behaviour suite, and applies
+  a candidate diff. A checker finding only blocks when the patch introduces it; pre-existing
+  repository findings do not fail an innocent patch.
+- **Real-repository benchmark** (`scripts/benchmark_repos.py`) runs baseline, upstream fix, and
+  task-specific half-fix scenarios over six CVE tasks plus one clean negative control. The
+  dashboard is self-contained and the JSON keeps every signal, changed file, and reason.
+- **Model-proposer benchmark** (`scripts/benchmark_model_repair.py`) records generated code,
+  confidence, tokens, latency, and the separate deterministic gate verdict. It is a measurement
+  harness, not evidence that a model is generally safe.
+
+This is enough to try arbitrary trusted Python code, a single-file patch, a generated overlay,
+and candidate diffs on real pinned repositories. The process limits are not a sandbox: there is
+still no network namespace or filesystem jail. The current repository suite is a curated
+seven-project set with known CVEs and one clean control; it is not an independent held-out
+benchmark, and arbitrary repositories with unknown environments still require intake work.
+Imported tasks are structurally validated but not automatically audited. Repair generation does
+not create new tests or a new exploit, so it cannot by itself prove semantic equivalence with a
+reference fix.
 
 ### 6.2 Next dynamic intake layers
 
@@ -205,13 +241,14 @@ The API accepts a patch such as `git diff` or `---/+++`, applies it to a fresh c
 vulnerable `worker.py` with `git apply --check` and then `git apply`, and rejects path escapes or
 any target other than `worker.py`.
 
-**Layer 3: repository-level candidates (partially implemented).**
-The `project_workers/` path implements repository-shaped tasks: a complete base tree, package
-layout, trusted evidence outside the tree, checker scope, and generated overlays or multi-file
-diffs. `gitpython_cve_2022_24439` is a real third-party package with a documented CVE and upstream
-fix, so this is no longer only a synthetic service. The next step is arbitrary repository intake:
-a Git URL and commit, a declared environment, dependency installation, and a held-out test
-command. One real case is a validity check, not an external benchmark.
+**Layer 3: repository-level candidates (implemented for the curated suite).**
+`project_workers/` handles a prepared base tree, and `src/acv/repo_intake.py` clones a pinned Git
+URL, installs declared dependencies into a private target, runs a bootstrap step when needed,
+and judges candidate diffs against the repository's tests. `repo_tasks/` holds the current seven
+repositories and 20 scenarios; `gitpython_cve_2022_24439` is also available as a prepared
+multi-file project case. The next step is an independent held-out repository set with a frozen
+environment and a pre-registered metric; the current curated suite is validation, not that
+benchmark.
 
 **Layer 4: sandboxed execution.**
 The current runner has process-level limits and a timeout, but it is not isolation. The next
