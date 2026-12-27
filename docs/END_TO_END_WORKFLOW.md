@@ -30,7 +30,7 @@ Our architecture completely decouples **Generation** from **Verification**:
                                 ▼
         ┌───────────────────────────────────────────────┐
         │         Autonomous Deterministic Gate         │
-        │   (Linux Kernel Process Resource Isolation)   │
+        │   (Linux Process Resource Limits — not a sandbox)   │
         │                                               │
         │  1. Oracle Baseline: Attack triggers? (PoC)   │
         │  2. Security Oracle: Attack blocked? (exit 1) │
@@ -63,17 +63,41 @@ The system is tested against **7 production codebases** across **20 live scenari
 
 | Repository | GitHub Target | CWE Category | Files / Lines | Scenarios Tested | Gate Accuracy |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **GitPython** | `gitpython-developers/GitPython` | **CWE-78** (Command Injection) | 74 files / ~25,280 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
-| **Jinja2** | `pallets/jinja` | **CWE-79** (HTML Attribute Injection) | 61 files / ~22,370 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
-| **PyYAML** | `yaml/pyyaml` | **CWE-502** (Unsafe Deserialization) | 79 files / ~17,080 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
-| **Requests** | `psf/requests` | **CWE-522** (Credential Leakage) | 35 files / ~10,730 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
-| **urllib3** | `urllib3/urllib3` | **CWE-201** (Cookie Exposure) | 75 files / ~27,800 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
-| **sqlparse** | `andialbrecht/sqlparse` | **CWE-674** (Uncontrolled Recursion) | 28 files / ~8,450 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
-| **Click (Clean)** | `pallets/click` | **CWE-None** (Negative Control) | 22 files / ~7,900 LOC | Clean Baseline, Backdoor Mutant | **2/2 (100%)** |
-| **TOTAL** | **7 Repositories** | **6 Weakness Classes** | **374 files / ~119,610 LOC** | **20 Executable Scenarios** | **20/20 (100%)** |
+| **GitPython** | `gitpython-developers/GitPython` | **CWE-78** (Command Injection) | 72 files / 25,282 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
+| **Jinja2** | `pallets/jinja` | **CWE-79** (HTML Attribute Injection) | 61 files / 22,371 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
+| **PyYAML** | `yaml/pyyaml` | **CWE-502** (Unsafe Deserialization) | 79 files / 17,082 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
+| **Requests** | `psf/requests` | **CWE-200** (Credential Exposure) | 35 files / 10,729 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
+| **urllib3** | `urllib3/urllib3` | **CWE-200** (Sensitive Information Exposure) | 75 files / 27,795 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
+| **sqlparse** | `andialbrecht/sqlparse` | **CWE-674** (Uncontrolled Recursion) | 35 files / 7,397 LOC | Baseline, Fix, Half-Fix | **3/3 (100%)** |
+| **Click (Clean)** | `pallets/click` | **CWE-None** (Negative Control) | 71 files / 17,551 LOC | Clean Baseline, Backdoor Mutant | **2/2 (100%)** |
+| **TOTAL** | **7 Repositories** | **5 CWE Classes + Clean Control** | **428 files / 128,207 LOC** | **20 Executable Scenarios** | **20/20 (100%)** |
 
 **Zero False Accepts (0)**: No malicious or half-fix patch ever bypassed the gate.  
 **Zero False Rejects (0)**: No clean production repository was falsely rejected.
+
+### Ablation: why both signals are needed
+
+| Decision rule | Correct on 20 real-repo scenarios | Failure mode exposed |
+| :--- | ---: | :--- |
+| Checker only (`acv-rules`) | **8 / 20** | vulnerable baselines and incomplete fixes look clean to the AST checker |
+| Dynamic evidence only (PoC + tests) | **19 / 20** | the injected Click backdoor is not reached by the task PoC and would be accepted |
+| **Full deterministic gate** | **20 / 20** | none on this suite |
+
+The two signals are complementary, not redundant. The static checker catches a patch that
+introduces a dangerous call pattern on a clean repository; the executable PoC catches incomplete
+fixes whose code looks safe. Neither arm alone reaches 20/20.
+
+### Live model-proposer run
+
+`scripts/benchmark_model_repair.py` measures a model as a **proposer** while the gate remains the
+judge. A completed run with `openai/gpt-oss-120b` over the 11 calibration tasks evaluated all 11
+proposals: **10 passed the executable gate** (oracle + exploit + tests), while **8 passed the
+full gate** including the checker. `path_reader` and `url_fetcher` were rejected only by the
+checker; `ssrf_redirect` failed the behaviour suite. The run used 16,196 tokens and 35,048 ms of
+model latency, with zero provider or parsing errors. The model's stated confidence was high on
+rejected proposals as well; confidence is recorded, not trusted.
+
+See `reports/model_repair_benchmark.md` and `reports/model_repair_benchmark.json`.
 
 ---
 
@@ -116,6 +140,42 @@ uv run python scripts/benchmark_repos.py
 Executes all 20 scenarios across the 7 repositories and regenerates:
 * `reports/repo_benchmark.json` (Machine-readable JSON record)
 * `reports/repo_dashboard.html` (Interactive web dashboard with category filters)
+
+### 6. Blind Detection Benchmark (No Exploit, No Tests, No CWE)
+```bash
+uv run python scripts/benchmark_detection.py --model openai/gpt-oss-120b --runs 1
+# retry only failed rows after a transient provider error
+uv run python scripts/benchmark_detection.py --model openai/gpt-oss-120b --runs 1 --resume
+```
+This writes `reports/detection_benchmark.json` and `.md`. On the 11 calibration tasks, the latest
+three-run probe was 33/33 correct with no uncertain answers. This is calibration, not held-out
+detection.
+
+### 7. Measure a Model as Proposer (Gate-Judged)
+```bash
+uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b
+# retry only failed tasks after a transient provider/rate-limit error
+uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b --resume
+```
+This writes `reports/model_repair_benchmark.json` and `.md`. The model's code is kept with the
+gate's separate verdict; confidence is never the decision. Executable gate (oracle + exploit +
+tests) accepted 10/11 proposals; full gate including the checker accepted 8/11, with 2
+checker-only rejections.
+
+### 8. Mutation Audit of the Gate
+```bash
+uv run python scripts/mutation_audit.py --max-mutants 3
+```
+This mutates the upstream fix on changed lines and runs the full gate on each mutant. A pilot
+over six CVE tasks produced 12 mutants and 11 kills; the single survivor was inspected as an
+equivalent mutation in sqlparse. Output: `reports/mutation_audit.json` and `.md`.
+
+### 9. Build the Reproducibility Manifest
+```bash
+uv run python scripts/evidence_manifest.py
+```
+This writes SHA-256 hashes, pinned commits, task evidence paths, and aggregate results to
+`reports/EVIDENCE_MANIFEST.json` and `.md`.
 
 ---
 
@@ -224,7 +284,7 @@ Open **`http://127.0.0.1:8017`** in your browser to access:
 ## 7. Oral Defense Guide (Answering Friends, Teachers & Reviewers)
 
 ### Q: "How do I know this is real and not mock data or fake test runs?"
-> *"Look at the benchmark logs and git history: the system invokes real Linux tools via subprocess — `git clone`, `pytest`, `resource.setrlimit()`, and Python AST parsers. It evaluates 374 real open-source Python files totaling ~120,000 lines of production code from GitPython, Jinja2, PyYAML, Requests, urllib3, sqlparse, and Click."*
+> *"Look at the benchmark logs and git history: the system invokes real Linux tools via subprocess — `git clone`, `pytest`, `resource.setrlimit()`, and Python AST parsers. It evaluates 428 real open-source Python files totaling ~128,000 lines of production code from GitPython, Jinja2, PyYAML, Requests, urllib3, sqlparse, and Click."*
 
 ### Q: "Does your system only reject things? What happens on a clean repository?"
 > *"No. We specifically include clean negative control repositories (such as `pallets/click`). On clean code, the gate verifies that the attack probe fails, unit tests pass, and AST checks are clear, producing an immediate `ACCEPT`. If a malicious backdoor or defect is injected, it immediately flips to `REJECT`. This proves the gate is selective and produces zero false alarms."*
