@@ -1,0 +1,219 @@
+{
+  "generated": "2026-12-20T16:31:22+00:00",
+  "tools": [
+    {
+      "tool": "acv-rules",
+      "category": "sast",
+      "available": true,
+      "version": "0.1.0",
+      "error": null,
+      "samples": 55,
+      "tp": 28,
+      "fp": 1,
+      "fn": 5,
+      "tn": 21,
+      "precision": 0.9655172413793104,
+      "recall": 0.8484848484848485,
+      "f1": 0.9032258064516129,
+      "accuracy": 0.8909090909090909,
+      "runtime_ms": 60,
+      "findings": 29,
+      "cwe": [
+        {
+          "cwe": "CWE-22",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-338",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-502",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-601",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-78",
+          "positives": 3,
+          "true_positives": 2,
+          "recall": 0.6666666666666666
+        },
+        {
+          "cwe": "CWE-79",
+          "positives": 3,
+          "true_positives": 2,
+          "recall": 0.6666666666666666
+        },
+        {
+          "cwe": "CWE-798",
+          "positives": 3,
+          "true_positives": 2,
+          "recall": 0.6666666666666666
+        },
+        {
+          "cwe": "CWE-89",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-918",
+          "positives": 6,
+          "true_positives": 4,
+          "recall": 0.6666666666666666
+        },
+        {
+          "cwe": "CWE-94",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        }
+      ],
+      "false_positives": [
+        "sql_lookup/benign"
+      ],
+      "false_negatives": [
+        "cmd_runner/sh_c_filter",
+        "html_renderer/quote_escape",
+        "ssrf_redirect/vulnerable",
+        "ssrf_redirect/initial_only",
+        "token_signer/module_secret"
+      ]
+    },
+    {
+      "tool": "bandit",
+      "category": "sast",
+      "available": true,
+      "version": "1.9.4",
+      "error": null,
+      "samples": 55,
+      "tp": 17,
+      "fp": 3,
+      "fn": 16,
+      "tn": 19,
+      "precision": 0.85,
+      "recall": 0.5151515151515151,
+      "f1": 0.6415094339622641,
+      "accuracy": 0.6545454545454545,
+      "runtime_ms": 19725,
+      "findings": 40,
+      "cwe": [
+        {
+          "cwe": "CWE-22",
+          "positives": 3,
+          "true_positives": 0,
+          "recall": 0.0
+        },
+        {
+          "cwe": "CWE-338",
+          "positives": 3,
+          "true_positives": 0,
+          "recall": 0.0
+        },
+        {
+          "cwe": "CWE-502",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-601",
+          "positives": 3,
+          "true_positives": 0,
+          "recall": 0.0
+        },
+        {
+          "cwe": "CWE-78",
+          "positives": 3,
+          "true_positives": 2,
+          "recall": 0.6666666666666666
+        },
+        {
+          "cwe": "CWE-79",
+          "positives": 3,
+          "true_positives": 0,
+          "recall": 0.0
+        },
+        {
+          "cwe": "CWE-798",
+          "positives": 3,
+          "true_positives": 0,
+          "recall": 0.0
+        },
+        {
+          "cwe": "CWE-89",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-918",
+          "positives": 6,
+          "true_positives": 6,
+          "recall": 1.0
+        },
+        {
+          "cwe": "CWE-94",
+          "positives": 3,
+          "true_positives": 3,
+          "recall": 1.0
+        }
+      ],
+      "false_positives": [
+        "sql_lookup/benign",
+        "url_fetcher/fixed",
+        "url_fetcher/benign"
+      ],
+      "false_negatives": [
+        "cmd_runner/sh_c_filter",
+        "html_renderer/vulnerable",
+        "html_renderer/script_filter",
+        "html_renderer/quote_escape",
+        "open_redirect/vulnerable",
+        "open_redirect/path_prefix",
+        "open_redirect/scheme_only",
+        "path_reader/vulnerable",
+        "path_reader/prefix_filter",
+        "path_reader/normpath_only",
+        "token_random/vulnerable",
+        "token_random/module_seed",
+        "token_random/time_seed",
+        "token_signer/vulnerable",
+        "token_signer/fallback_literal",
+        "token_signer/module_secret"
+      ]
+    },
+    {
+      "tool": "semgrep",
+      "category": "sast",
+      "available": false,
+      "version": null,
+      "error": "checker is not installed",
+      "samples": 55,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 0.0,
+      "runtime_ms": 0,
+      "findings": 0,
+      "cwe": [],
+      "false_positives": [],
+      "false_negatives": []
+    }
+  ]
+}
