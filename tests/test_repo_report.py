@@ -87,6 +87,15 @@ class TestDashboard:
         assert "expected REJECT" in html
         assert "expected ACCEPT" in html
 
+    def test_ablation_is_reported(self) -> None:
+        html = render_dashboard(payload())
+
+        assert "Checker-only Agreement" in html
+        assert "Dynamic-only Agreement" in html
+        assert "Why the Full Gate Wins" in html
+        assert "1/2" in html
+        assert "2/2" in html
+
     def test_escapes_task_input(self) -> None:
         bad = payload()
         bad["tasks"][0]["task"] = "<script>alert(1)</script>"  # type: ignore[index]
