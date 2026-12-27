@@ -83,6 +83,13 @@ PROJECT_RUN_LOG = Path(
     os.environ.get("ACV_PROJECT_RUN_LOG", str(PROJECT_ROOT / "reports" / "project_runs.jsonl"))
 )
 WEB_ROOT = Path(__file__).resolve().parent / "web"
+REPORT_ROOT = PROJECT_ROOT / "reports"
+REPORT_PAGES = {
+    "repo_dashboard.html",
+    "PROJECT_EVALUATION_REPORT.html",
+    "PROJECT_REPORT_DIRECT.html",
+    "PROFESSOR_SUMMARY.html",
+}
 
 Checker = Literal["acv-rules", "bandit", "semgrep"]
 
@@ -302,6 +309,8 @@ def api_index() -> dict[str, object]:
             "project_candidate": "GET /api/projects/{project_id}/candidates/{name}",
             "project_verify": "POST /api/projects/{project_id}/verify",
             "project_verify_patch": "POST /api/projects/{project_id}/verify-patch",
+            "repo_dashboard": "GET /reports/repo_dashboard.html",
+            "evaluation_report": "GET /reports/PROJECT_EVALUATION_REPORT.html",
         },
     }
 
@@ -311,6 +320,18 @@ def index() -> FileResponse:
     """Serve the interactive research console."""
 
     return FileResponse(WEB_ROOT / "index.html")
+
+
+@app.get("/reports/{name}")
+def report_page(name: str) -> FileResponse:
+    """Serve explicitly allowlisted, self-contained evaluation reports."""
+
+    if name not in REPORT_PAGES:
+        raise HTTPException(status_code=404, detail="report not found")
+    path = REPORT_ROOT / name
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="report not found")
+    return FileResponse(path)
 
 
 @app.get("/api/health")
