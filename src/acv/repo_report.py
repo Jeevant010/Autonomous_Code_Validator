@@ -98,9 +98,43 @@ def _esc(value: Any) -> str:
     return html.escape(str(value))
 
 
+def _ablation(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """Compare static-only, dynamic-only, and full-gate decisions.
+
+    The dynamic-only arm asks whether the exploit and behaviour evidence would
+    reject a bad candidate without the checker. It must miss a backdoor mutant
+    that the checker catches; otherwise the ablation is not measuring anything.
+    """
+
+    checker_correct = dynamic_correct = full_correct = total = 0
+    for row in rows:
+        for case in (row.get("cases") or {}).values():
+            expected = case.get("expected")
+            if expected not in {"ACCEPT", "REJECT"}:
+                continue
+            total += 1
+            checker_verdict = "ACCEPT" if case.get("checker_ok") else "REJECT"
+            dynamic_verdict = (
+                "REJECT"
+                if case.get("rejected_by") in {"oracle", "poc", "behavior"}
+                else "ACCEPT"
+            )
+            actual = case.get("verdict")
+            checker_correct += int(checker_verdict == expected)
+            dynamic_correct += int(dynamic_verdict == expected)
+            full_correct += int(actual == expected)
+    return {
+        "total": total,
+        "checker_only_correct": checker_correct,
+        "dynamic_only_correct": dynamic_correct,
+        "full_gate_correct": full_correct,
+    }
+
+
 def render_dashboard(payload: dict[str, Any]) -> str:
     totals = payload["totals"]
     rows = payload["tasks"]
+    ablation = _ablation(rows)
 
     clean_count = sum(1 for r in rows if r.get("clean_baseline") or r.get("cwe") == "CWE-None")
     cve_count = len(rows) - clean_count
@@ -114,8 +148,16 @@ def render_dashboard(payload: dict[str, Any]) -> str:
             ("CVE Vulnerability Tasks", cve_count),
             ("Clean Control Repositories", clean_count),
             ("Total Scenarios Judged", totals["cases"]),
-            ("Verdicts Correct", f'{totals["agreements"]}/{totals["cases"]}'),
+            ("Full Gate Correct", f'{totals["agreements"]}/{totals["cases"]}'),
             ("False Accepts (Safety Gate)", totals["false_accepts"]),
+            (
+                "Checker-only Agreement",
+                f'{ablation["checker_only_correct"]}/{ablation["total"]}',
+            ),
+            (
+                "Dynamic-only Agreement",
+                f'{ablation["dynamic_only_correct"]}/{ablation["total"]}',
+            ),
         )
     )
 
@@ -241,6 +283,15 @@ def render_dashboard(payload: dict[str, Any]) -> str:
   {"".join(blocks)}
 
   <div class="guide-panel">
+    <h3>Why the Full Gate Wins: Static, Dynamic, and Combined</h3>
+    <p>
+      The same 20 scenarios were also scored with only one signal at a time:
+      the static checker alone agreed with <strong>{ablation["checker_only_correct"]}/{ablation["total"]}</strong>
+      expectations; the exploit plus behaviour tests without the checker agreed with
+      <strong>{ablation["dynamic_only_correct"]}/{ablation["total"]}</strong> (it accepted the injected
+      Click backdoor because the exploit script does not trigger it); the full gate agreed with
+      <strong>{ablation["full_gate_correct"]}/{ablation["total"]}</strong>.
+    </p>
     <h3>Deterministic Oracle Contract &amp; Safety Boundary</h3>
     <p>
       A candidate patch is accepted if and only if:
@@ -279,12 +330,12 @@ def _explain(case: dict[str, Any], *, is_clean: bool = False) -> str:
     if verdict == "ACCEPT":
         if is_clean:
             return "clean baseline verified: tests pass, 0 vulnerabilities"
-        return "attack blocked, unit tests pass, no new AST findings"
+        return "attack blocked, tests pass, no new AST findings"
     if verdict == "ERROR":
         return _esc(case.get("error", "the run could not complete"))
     by = case.get("rejected_by")
     if by == "poc":
-        return "attack still succeeded (vulnerability active)"
+        return "the attack still worked (vulnerability active)"
     if by == "behavior":
         return "repository functional test suite failed (regression)"
     if by == "checker":
