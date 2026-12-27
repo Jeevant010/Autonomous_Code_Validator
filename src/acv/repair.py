@@ -64,6 +64,14 @@ class RepairResult:
     proposal: RepairProposal
     gate: SourceResult
 
+    @property
+    def executable_gate_accepted(self) -> bool:
+        return self.gate.executable_gate_accepted
+
+    @property
+    def checker_only_rejection(self) -> bool:
+        return self.executable_gate_accepted and not self.gate.checker_pass
+
 
 class RepairClient(Protocol):
     def complete_json(self, system_prompt: str, user_prompt: str) -> LLMCompletion: ...
