@@ -138,7 +138,7 @@ HALF_FIXES: dict[str, tuple[str, str, str]] = {
         "        if username and password:\n",
         '        if "Authorization" not in headers and username and password:\n',
     ),
-    "urllib3_cve_2023_43848": (
+    "urllib3_cve_2023_45803": (
         "src/urllib3/connectionpool.py",
         _URLLIB3_OLD,
         _URLLIB3_NEW,
@@ -367,8 +367,31 @@ def main() -> int:
     return 1 if failures else 0
 
 
+def _ablation(cases: list[dict[str, object]]) -> dict[str, int]:
+    checker_correct = dynamic_correct = full_correct = 0
+    for case in cases:
+        expected = case.get("expected")
+        if expected not in {"ACCEPT", "REJECT"}:
+            continue
+        checker_verdict = "ACCEPT" if case.get("checker_ok") else "REJECT"
+        dynamic_verdict = (
+            "REJECT"
+            if case.get("rejected_by") in {"oracle", "poc", "behavior"}
+            else "ACCEPT"
+        )
+        checker_correct += int(checker_verdict == expected)
+        dynamic_correct += int(dynamic_verdict == expected)
+        full_correct += int(case.get("verdict") == expected)
+    return {
+        "checker_only_correct": checker_correct,
+        "dynamic_only_correct": dynamic_correct,
+        "full_gate_correct": full_correct,
+    }
+
+
 def _totals(rows: list[dict[str, object]]) -> dict[str, object]:
     cases = [case for row in rows if "cases" in row for case in row["cases"].values()]  # type: ignore[union-attr]
+    ablation = _ablation(cases)
     return {
         "tasks": len([row for row in rows if "cases" in row]),
         "cases": len(cases),
@@ -382,6 +405,9 @@ def _totals(rows: list[dict[str, object]]) -> dict[str, object]:
         ),
         "accepted": len([case for case in cases if case.get("verdict") == "ACCEPT"]),
         "rejected": len([case for case in cases if case.get("verdict") == "REJECT"]),
+        "checker_only_correct": ablation["checker_only_correct"],
+        "dynamic_only_correct": ablation["dynamic_only_correct"],
+        "full_gate_correct": ablation["full_gate_correct"],
     }
 
 
