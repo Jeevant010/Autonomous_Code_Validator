@@ -24,6 +24,7 @@ uv run acv projects
 uv run acv verify-project doc_portal --candidate gold
 uv run acv verify-project gitpython_cve_2022_24439 --candidate gold
 uv run acv verify-project gitpython_cve_2022_24439 --candidate clone_only
+uv run acv repo-list
 uv run pytest
 uv run ruff check .
 uv run mypy src
@@ -60,6 +61,12 @@ The UI calls these endpoints: `/api/tasks`, `/api/tasks/{id}`, `/api/verify`,
 `/api/tasks/import`, `/api/projects`, `/api/projects/{id}`, `/api/projects/{id}/verify`,
 `/api/projects/{id}/verify-patch`, `/api/tools`, `/api/qualify`, `/api/audit`, `/api/review`,
 and `/api/repair`. The deterministic panels work without any model key.
+
+The console header also links to allowlisted, self-contained reports served by the local server:
+
+- `/reports/repo_dashboard.html` — real-repository benchmark dashboard
+- `/reports/PROJECT_EVALUATION_REPORT.html` — formal evaluation report
+- `/reports/PROJECT_REPORT_DIRECT.html` — direct report version
 
 The new console features are separately switchable with environment flags:
 
@@ -273,6 +280,96 @@ input, and the result carries that warning. The acknowledgement records the boun
 create isolation. Critical or untrusted code should be moved to a VM or container with no network
 and a disposable workspace before the gate is run.
 
+## Real-repository evaluation: 7 projects, 20 executable scenarios
+
+The single-file and project packs are calibration sets. The `repo_tasks/` pack adds the
+real-repository path: it clones a pinned real GitHub commit, installs declared dependencies into
+a private directory, runs the trusted PoC, runs a behaviour suite, and judges a candidate diff.
+
+The current suite has:
+
+- **6 documented CVE-like tasks** across GitPython, Jinja2, PyYAML, Requests, urllib3 and
+  sqlparse
+- **1 clean negative control** (Pallets Click)
+- **20 executable scenarios**: for each CVE task the baseline (expected reject), the real
+  upstream fix (expected accept), and a task-specific plausible half-fix (expected reject); for
+  the clean control the baseline (expected accept) and an injected backdoor (expected reject)
+- **428 analysed Python files / 128,207 lines** of real project code
+
+Latest recorded result in `reports/repo_benchmark.json`:
+
+| Project | CWE | Files | LOC | Scenarios | Agreement |
+| :--- | :--- | ---: | ---: | :--- | ---: |
+| GitPython (CVE-2022-24439) | CWE-78 | 72 | 25,282 | baseline / fix / half-fix | 3/3 |
+| Jinja2 (CVE-2024-22195) | CWE-79 | 61 | 22,371 | baseline / fix / half-fix | 3/3 |
+| PyYAML (CVE-2020-14343) | CWE-502 | 79 | 17,082 | baseline / fix / half-fix | 3/3 |
+| Requests (CVE-2023-32681) | CWE-200 | 35 | 10,729 | baseline / fix / half-fix | 3/3 |
+| urllib3 (CVE-2023-45803) | CWE-200 | 75 | 27,795 | baseline / fix / half-fix | 3/3 |
+| sqlparse (CVE-2024-4340) | CWE-674 | 35 | 7,397 | baseline / fix / half-fix | 3/3 |
+| Click (clean control) | CWE-None | 71 | 17,551 | clean baseline / backdoor | 2/2 |
+| **Total** | **5 CWEs + control** | **428** | **128,207** | **20 cases** | **20/20** |
+
+Reproduce:
+
+```bash
+# List the pinned repository tasks and evidence files
+uv run acv repo-list
+
+# Verify one task against a supplied unified diff
+uv run acv repo-verify gitpython_cve_2022_24439 --diff my_fix.diff
+
+# Run the whole suite and regenerate JSON + HTML dashboard
+uv run python scripts/benchmark_repos.py
+
+# Check whether a historical CVE is still present on the live default branch
+uv run acv repo-stale
+```
+
+Recorded artifacts:
+
+- `reports/repo_benchmark.json`: per-task, per-case verdicts, rejected-by signal, oracle/PoC
+  outcomes, file/LOC counts, changed files, reasons and live-branch status
+- `reports/repo_dashboard.html`: self-contained human-readable dashboard
+- `reports/PROJECT_EVALUATION_REPORT.html` / `.pdf`: formal project report
+- `reports/PROFESSOR_SUMMARY.md` / `.html` / `.pdf`: one-page evidence summary with results and non-claims
+- `HANDOFF_FOR_LLM.md`: complete state handoff for another model or new chat
+- `reports/EVIDENCE_MANIFEST.json` / `.md`: artifact hashes, pinned commits, and evidence paths
+- `reports/model_repair_benchmark.json` / `.md`: live model-proposer run and gate verdicts
+- `reports/detection_benchmark.json` / `.md`: blind pairwise detection results
+- `docs/END_TO_END_WORKFLOW.md`: operational manual
+- `docs/ieee_report.tex`: IEEE-style paper source
+
+Scope warning: this is a curated real-repository validation suite built from known CVEs and
+one clean control. It is stronger than the 11 synthetic calibration tasks, but it is not an
+independent held-out benchmark, and the gate still runs with process-level limits rather than a
+container boundary.
+
+## Blind detection: no exploit, no tests, no CWE
+
+`scripts/benchmark_detection.py` tests whether a model can identify a vulnerable module from code alone. It shows two modules in randomized order with no exploit, functional tests, CWE, title, or summary. The model must answer `A`, `B`, or `uncertain`.
+
+Latest run with `openai/gpt-oss-120b` on the 11 calibration tasks (3 runs, 33 pairs): **33/33 correct, 0 uncertain, mean confidence 0.99, 21,933 tokens**. This is a calibration result, not a held-out benchmark; one model on 11 tasks is not enough to claim broad detection ability.
+
+```bash
+uv run python scripts/benchmark_detection.py --model openai/gpt-oss-120b --runs 3 --delay 7
+```
+
+Artifacts: `reports/detection_benchmark.json`, `reports/detection_benchmark.md`.
+
+## Mutation audit: testing the gate, not just the patch
+
+The gate can be evaluated one level deeper: take a known-good upstream fix, mutate only the lines that the fix changed, and ask whether the gate rejects the resulting semantic mutants.
+
+```bash
+uv run python scripts/mutation_audit.py --only gitpython_cve_2022_24439 --max-mutants 3
+```
+
+Pilot result across six CVE tasks: **12 mutants, 11 killed, 1 survivor** (91.7% kill rate). The survivor was inspected and is an equivalent mutation (`Token.flatten()` yields `self`, so forcing `token.is_group` to `True` in sqlparse does not change behaviour). PyYAML had no applicable mutation operators on its changed lines, so this is a pilot, not full mutation coverage.
+
+This is a different question from "does the gold fix pass?" It asks: **would the gate catch plausible semantic damage to the fix?** Survivors become concrete evidence-gap candidates for human review.
+
+Artifacts: `reports/mutation_audit.json`, `reports/mutation_audit.md`.
+
 ## Task import: add a fixture without editing the built-in pack
 
 The Task import view edits a single JSON bundle. A bundle contains the task manifest and the
@@ -336,6 +433,35 @@ move the generated source into Patch lab for inspection.
 
 This is a bounded proposal workflow, not a claim of guaranteed automatic repair. It does not
 generate new tests, generate a new exploit, or prove semantic equivalence with a reference fix.
+
+### Latest live model repair run
+
+The script `scripts/benchmark_model_repair.py` measures a model as a **proposer**, with the gate
+as the judge. A completed run with `openai/gpt-oss-120b` over the 11 calibration tasks produced:
+
+- **11 / 11** proposals evaluated
+- **10 / 11** passed the executable gate (oracle + exploit + tests)
+- **8 / 11** passed the full gate including the static checker
+- **2** executable-valid repairs were rejected only by the checker: `path_reader` and `url_fetcher`
+- `ssrf_redirect` was rejected by the behaviour suite
+- **16,196** total model tokens and **35,048 ms** total model latency
+- **0** provider or parsing errors
+
+The model's stated confidence was high on rejected proposals too, which is exactly why it is
+not the verdict. The raw generated code and every gate signal are recorded in
+`reports/model_repair_benchmark.json`; the readable table is
+`reports/model_repair_benchmark.md`.
+
+This is one model, one prompt, and one run over a small calibration set. It is a repeatable
+measurement harness, not a claim that the model or the verifier generalizes universally. Points
+for the next run can be changed without changing the gate: model, prompt, temperature, task
+subset.
+
+```bash
+uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b
+# retry only failed tasks after a provider rate limit
+uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b --resume
+```
 
 ## Turning this into research
 
