@@ -7,12 +7,19 @@ silent false pass would come from.
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
 
 from acv.models import CheckerResult, CheckFinding
-from acv.repo_intake import RepoIntakeError, RepoSpec, apply_patch, new_findings
+from acv.repo_intake import (
+    RepoIntakeError,
+    RepoSpec,
+    _runtime_path,
+    apply_patch,
+    new_findings,
+)
 from acv.repo_tasks import load_repo_task
 from acv.verdict import classify_poc
 
@@ -75,6 +82,17 @@ class TestDifferentialFindings:
         delta = new_findings({}, patched)
 
         assert len(delta["acv-rules"].findings) == 1
+
+
+def test_runtime_path_keeps_a_nonstandard_git_directory(monkeypatch) -> None:
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    monkeypatch.setattr(
+        shutil,
+        "which",
+        lambda name: "/opt/git/bin/git" if name == "git" else None,
+    )
+
+    assert _runtime_path().split(":")[0] == "/opt/git/bin"
 
 
 class TestVerdictContract:
