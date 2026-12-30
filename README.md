@@ -65,8 +65,6 @@ and `/api/repair`. The deterministic panels work without any model key.
 The console header also links to allowlisted, self-contained reports served by the local server:
 
 - `/reports/repo_dashboard.html` — real-repository benchmark dashboard
-- `/reports/PROJECT_EVALUATION_REPORT.html` — formal evaluation report
-- `/reports/PROJECT_REPORT_DIRECT.html` — direct report version
 
 The new console features are separately switchable with environment flags:
 
@@ -330,14 +328,9 @@ Recorded artifacts:
 - `reports/repo_benchmark.json`: per-task, per-case verdicts, rejected-by signal, oracle/PoC
   outcomes, file/LOC counts, changed files, reasons and live-branch status
 - `reports/repo_dashboard.html`: self-contained human-readable dashboard
-- `reports/PROJECT_EVALUATION_REPORT.html` / `.pdf`: formal project report
-- `reports/PROFESSOR_SUMMARY.md` / `.html` / `.pdf`: one-page evidence summary with results and non-claims
-- `HANDOFF_FOR_LLM.md`: complete state handoff for another model or new chat
 - `reports/EVIDENCE_MANIFEST.json` / `.md`: artifact hashes, pinned commits, and evidence paths
 - `reports/model_repair_benchmark.json` / `.md`: live model-proposer run and gate verdicts
 - `reports/detection_benchmark.json` / `.md`: blind pairwise detection results
-- `docs/END_TO_END_WORKFLOW.md`: operational manual
-- `docs/ieee_report.tex`: IEEE-style paper source
 
 Scope warning: this is a curated real-repository validation suite built from known CVEs and
 one clean control. It is stronger than the 11 synthetic calibration tasks, but it is not an
@@ -462,14 +455,6 @@ uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b
 # retry only failed tasks after a provider rate limit
 uv run python scripts/benchmark_model_repair.py --model openai/gpt-oss-120b --resume
 ```
-
-## Turning this into research
-
-The current pack is a calibration set. The paper has to add a credible external evaluation, a
-clear threat model, and a careful account of what the gate can and cannot prove. The concrete
-plan, including dynamic patch intake, exploit adaptation, sandboxing, external benchmarks,
-ablations, paper structure, and a one-month timeline, is in
-[`docs/RESEARCH_PLAN.md`](docs/RESEARCH_PLAN.md).
 
 ## Five-minute demo
 
@@ -887,7 +872,7 @@ the calibration pack a real-world benchmark.
 
 ## Next implementation order
 
-See `docs/RESEARCH_PLAN.md` for the prioritized build and evaluation plan. The short version is:
+Planned work, in priority order:
 container sandbox, external benchmark importer, held-out repository evaluation, structured test
 parsing, and artifact packaging.
 
