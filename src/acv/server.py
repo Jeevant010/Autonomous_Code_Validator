@@ -86,9 +86,6 @@ WEB_ROOT = Path(__file__).resolve().parent / "web"
 REPORT_ROOT = PROJECT_ROOT / "reports"
 REPORT_PAGES = {
     "repo_dashboard.html",
-    "PROJECT_EVALUATION_REPORT.html",
-    "PROJECT_REPORT_DIRECT.html",
-    "PROFESSOR_SUMMARY.html",
 }
 
 Checker = Literal["acv-rules", "bandit", "semgrep"]
@@ -310,7 +307,6 @@ def api_index() -> dict[str, object]:
             "project_verify": "POST /api/projects/{project_id}/verify",
             "project_verify_patch": "POST /api/projects/{project_id}/verify-patch",
             "repo_dashboard": "GET /reports/repo_dashboard.html",
-            "evaluation_report": "GET /reports/PROJECT_EVALUATION_REPORT.html",
         },
     }
 
