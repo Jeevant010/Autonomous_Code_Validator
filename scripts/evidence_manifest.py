@@ -24,7 +24,6 @@ REPO_TASKS = ROOT / "repo_tasks"
 PROJECT_TASKS = ROOT / "project_workers"
 
 ARTIFACT_PATHS = [
-    "HANDOFF_FOR_LLM.md",
     "reports/results.json",
     "reports/checkers.json",
     "reports/repo_benchmark.json",
@@ -35,16 +34,6 @@ ARTIFACT_PATHS = [
     "reports/detection_benchmark.md",
     "reports/mutation_audit.json",
     "reports/mutation_audit.md",
-    "reports/PROJECT_EVALUATION_REPORT.html",
-    "reports/PROJECT_EVALUATION_REPORT.pdf",
-    "reports/PROJECT_REPORT_DIRECT.html",
-    "reports/PROJECT_REPORT_DIRECT.pdf",
-    "reports/PROFESSOR_SUMMARY.md",
-    "reports/PROFESSOR_SUMMARY.html",
-    "reports/PROFESSOR_SUMMARY.pdf",
-    "presentation/Autonomous_Code_Validator_Presentation.pptx",
-    "docs/END_TO_END_WORKFLOW.md",
-    "docs/ieee_report.tex",
 ]
 
 
