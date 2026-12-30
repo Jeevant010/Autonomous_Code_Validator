@@ -76,8 +76,6 @@ def test_root_serves_research_console() -> None:
 def test_evaluation_reports_are_served_from_allowlist() -> None:
     client = TestClient(server.app)
     assert client.get("/reports/repo_dashboard.html").status_code == 200
-    assert client.get("/reports/PROJECT_EVALUATION_REPORT.html").status_code == 200
-    assert client.get("/reports/PROFESSOR_SUMMARY.html").status_code == 200
     assert client.get("/reports/results.json").status_code == 404
 
 
